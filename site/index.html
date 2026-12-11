@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Suburban Cook property tax and appeals</title>
+<meta name="claude:search" content="A property tax map and assessment lookup for Cook (suburbs and Chicago), Lake and DuPage county homes. Look up an address or PIN to see whether a home looks over-assessed, its appeal odds, comparable homes and past appeals, then prepare appeal paperwork: filing dates, portal answers, a comparables evidence sheet and pre-filled official forms. Other views map tax bills and rank appeal candidates and towns.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a newspaper graphics desk explaining one home's assessment; plain, exact, no hype
+   IDEA: an assessment notice re-done honestly: your value, what it should be, your odds
+   PICTURE: a scatter of the neighborhood (size vs assessed value) with your home ringed and the fair line drawn
+   COLOUR and TYPE: white ground, metro red for over-assessed, blue for fair, amber for odds, black ink; Figtree 800 + 400
+   LAYOUT: search across the top, then result: odds + verdict left, scatter right; then ranks, comps, history; second view ranks candidates */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111,#eef0f3);--mut:light-dark(#5b6270,#9aa3b2);--mute:var(--mut);--panel:light-dark(#fff,#161b23);--acc:#e6261f;--line:light-dark(#e3e6ea,#262c36);--card:light-dark(#f6f7f9,#161b23);--red:#e6261f;--blue:#0a5cff;--amb:#ffb400;--grn:#00a05a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(30px,4.4vw,48px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+h2{font-weight:800;font-size:22px;line-height:1.2;margin:28px 0 10px}
+.mut{color:var(--mut)}.small{font-size:13px}
+nav{display:flex;gap:8px;margin:14px 0 0;flex-wrap:wrap}
+nav a{padding:10px 16px;border-radius:22px;border:2px solid var(--ink);color:var(--ink);text-decoration:none;font-weight:600}
+nav a.on{background:var(--ink);color:var(--bg)}
+.sbox{position:relative;margin-top:18px}
+input,select{font:inherit;font-size:16px;padding:12px 14px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);color:var(--ink);width:100%;min-height:48px}
+input:focus,select:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+#sugg{position:absolute;left:0;right:0;top:100%;z-index:5;background:var(--bg);border:2px solid var(--ink);border-top:0;border-radius:0 0 10px 10px;max-height:380px;overflow:auto;display:none}
+#sugg button{display:block;width:100%;text-align:left;padding:10px 14px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer;min-height:44px}
+#sugg button:hover,#sugg button.k{background:var(--card)}
+.prog{height:4px;background:var(--line);border-radius:2px;margin-top:8px;overflow:hidden}.prog i{display:block;height:100%;background:var(--blue);width:0;transition:width .2s}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;align-items:start;margin-top:24px}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+.odds{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:14px 0}
+.odd{background:var(--card);border-radius:12px;padding:14px}
+.odd b{display:block;font-weight:800;font-size:clamp(40px,6vw,60px);line-height:1}
+.meter{height:10px;background:var(--line);border-radius:5px;margin-top:10px;overflow:hidden}.meter i{display:block;height:100%;background:var(--amb)}
+.verdict{font-size:20px;font-weight:600;line-height:1.35;margin:6px 0 0}
+.over{color:var(--red)}.fair{color:var(--blue)}
+dl{display:grid;grid-template-columns:auto auto;gap:4px 18px;margin:14px 0 0}dt{color:var(--mut)}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig{position:relative;min-height:360px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:6px}.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-size:13px;color:var(--mut);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap}
+.bar{position:relative;height:8px;background:var(--line);border-radius:4px;min-width:80px}.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--blue)}
+tr.me td{font-weight:600;background:var(--card)}
+button.lk{background:none;border:0;color:var(--blue);font:inherit;cursor:pointer;padding:0;text-align:left;text-decoration:underline}
+.share{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}.share input{flex:1 1 220px;min-height:44px;padding:8px 10px;font-size:13px;border-width:1px;color:var(--mut)}
+button.sh{min-height:44px;padding:8px 16px;border-radius:22px;border:2px solid var(--blue);background:var(--blue);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.mini{min-height:300px;margin-top:8px;border-radius:12px;background:var(--card)}
+a.mapbtn{display:inline-flex;align-items:center;min-height:44px;margin-top:12px;padding:8px 16px;border-radius:22px;border:2px solid var(--ink);color:var(--ink);text-decoration:none;font-weight:600}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:13px;font-weight:600}.tw{background:var(--grn);color:#fff}.tl{background:var(--line);color:var(--ink)}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:14px 0}
+.filters label{font-size:13px;color:var(--mut)}
+details{margin-top:28px;background:var(--card);border-radius:12px;padding:14px 18px}summary{font-weight:600;cursor:pointer;min-height:28px}
+pre,.scroll{overflow-x:auto}
+.empty{padding:40px 0;color:var(--mut)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.odds{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:2px solid var(--ink);margin-top:22px}
+.figs div{padding:10px 14px 4px 0;border-right:1px solid var(--line)}.figs div:last-child{border:0}
+.figs b{display:block;font-size:clamp(22px,2.6vw,32px);line-height:1.1;white-space:nowrap}
+.figs span{color:var(--mute);font-size:14px}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:12px max(4vw,16px);border-block:1px solid var(--line);background:var(--panel)}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:8px;overflow:hidden}
+.seg button,.chip{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button+button{border-left:1px solid var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);border-radius:22px;padding:0 14px}
+.chip[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.chip[aria-pressed=false]{color:var(--mute);text-decoration:line-through}
+select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);max-width:240px}
+button:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.lbl{font-size:14px;color:var(--mute)}.flt{display:inline-flex;gap:6px;align-items:center}
+.seg{flex-wrap:wrap}.seg button{border-left:1px solid var(--ink)!important}.seg button:first-child{border-left:0!important}
+.lot{position:absolute;right:12px;bottom:12px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:14px;width:270px;display:none}
+.lot h3{margin:0 0 4px;font-size:15px}.lot dl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin:0 0 8px}.lot dd{margin:0;text-align:right;white-space:nowrap}.lot dt{color:var(--mute)}
+.lot a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:8px;background:var(--acc);color:#fff;text-decoration:none;font-weight:600}.lot button{float:right;border:0;background:none;color:var(--mute);font:inherit;font-size:20px;cursor:pointer;min-width:44px;min-height:32px}
+.map{position:relative;height:min(78vh,860px);min-height:420px;background:var(--bg)}
+#deck{position:absolute;inset:0} #bmap{position:absolute;inset:0;pointer-events:none} .bmT{position:absolute;top:10px;right:10px;z-index:2;background:var(--panel);color:inherit;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer} .bmT[aria-pressed=false]{opacity:.6} .attr{position:absolute;right:4px;bottom:2px;z-index:2;font-size:10px;color:var(--mute);background:color-mix(in srgb,var(--panel) 75%,transparent);padding:1px 5px;border-radius:4px} .attr a{color:inherit}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px}
+.mlegend{position:absolute;left:12px;bottom:12px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13px;max-width:calc(100% - 24px)}
+.mlegend h3{margin:0 0 6px;font-size:14px}
+.ramp{display:grid;grid-template-columns:repeat(9,minmax(30px,1fr));gap:2px 2px}
+.ramp i{height:12px;border-radius:2px}
+.ramp span{font-size:11.5px;color:var(--mute);white-space:nowrap}
+.ex{display:flex;gap:6px;align-items:center;margin-top:6px;color:var(--mute)}.ex i{width:12px;height:12px;border-radius:2px;display:inline-block}
+.muni{position:absolute;right:12px;top:12px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:14px;width:250px;display:none}
+.muni h3{margin:0 0 4px;font-size:16px}.muni dl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin:0}.muni dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.muni dt{color:var(--mute)}
+
+@media(max-width:600px){.lot{left:12px;right:12px;width:auto;bottom:auto;top:12px}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.figs div:nth-child(2){border:0}.muni{left:12px;right:12px;width:auto;top:auto;bottom:118px}.ramp{grid-template-columns:repeat(9,minmax(0,1fr))}.ramp span{font-size:10.5px}}
+
+.topbar{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.tb{max-width:1240px;margin:0 auto;padding:10px max(5vw,16px);display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.brand{font-weight:800;font-size:18px;color:var(--ink);text-decoration:none;white-space:nowrap}
+.tb nav{display:flex;gap:4px;margin:0;flex-wrap:wrap}
+.tb nav a{padding:8px 14px;border:0;border-radius:8px;font-weight:600;color:var(--mut);min-height:40px;display:inline-flex;align-items:center}
+.tb nav a.on{background:var(--ink);color:var(--bg)}.tb nav a:hover:not(.on){background:var(--card);color:var(--ink)}
+.tb .sbox{flex:1 1 260px;margin:0}.tb input{min-height:42px;padding:8px 12px;border-width:1.5px}
+.rnav{display:flex;gap:4px;flex-wrap:wrap}.rnav a{padding:6px 12px;border-radius:20px;border:1.5px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px;min-height:36px;display:inline-flex;align-items:center}.rnav a.on{border-color:var(--acc);background:var(--acc);color:#fff}
+.tb2{padding-top:0}.rnote{background:var(--card);border-radius:10px;padding:12px 14px;margin:14px 0}
+.topbar .prog{margin:0;height:3px;border-radius:0}
+.mapv{max-width:none}.mhead{max-width:1240px;margin:0 auto;padding:18px max(5vw,16px) 6px}
+.mhead h1{font-size:clamp(26px,3.4vw,38px)}
+.mnotes{max-width:1240px;margin:0 auto;padding:18px max(5vw,16px);color:var(--mut);font-size:15px}.mnotes h2{color:var(--ink)}
+.lot dl{grid-template-columns:minmax(0,1fr) auto!important}.lot dt{white-space:nowrap}.lot{width:300px}.flt label{white-space:nowrap}
+@media(max-width:700px){.topbar{position:static}.tb{gap:8px}.brand{font-size:16px}.tb nav a{padding:6px 10px;font-size:14px}}
+[hidden]{display:none!important}
+.flt select{width:auto}
+</style><script>
+window.RCS={"sub": {"name": "Suburban Cook", "long": "suburban Cook", "pinLen": 14, "lv": 10, "odds": 1, "ccao": 1, "sales": 1, "year": 2026, "grp": "township", "lvlMuni": "City or village", "lvlTwp": "Township"}, "chi": {"name": "City of Chicago", "long": "the City of Chicago", "short": "Chicago", "pinLen": 14, "lv": 10, "odds": 1, "ccao": 1, "sales": 1, "year": 2026, "grp": "community area", "lvlMuni": "Community area", "lvlTwp": "Assessor township", "T": {"0": "Unknown", "1": "Rogers Park", "10": "Norwood Park", "11": "Jefferson Park", "12": "Forest Glen", "13": "North Park", "14": "Albany Park", "15": "Portage Park", "16": "Irving Park", "17": "Dunning", "18": "Montclare", "19": "Belmont Cragin", "2": "West Ridge", "20": "Hermosa", "21": "Avondale", "22": "Logan Square", "23": "Humboldt Park", "24": "West Town", "25": "Austin", "26": "West Garfield Park", "27": "East Garfield Park", "28": "Near West Side", "29": "North Lawndale", "3": "Uptown", "30": "South Lawndale", "31": "Lower West Side", "32": "Loop", "33": "Near South Side", "34": "Armour Square", "35": "Douglas", "36": "Oakland", "37": "Fuller Park", "38": "Grand Boulevard", "39": "Kenwood", "4": "Lincoln Square", "40": "Washington Park", "41": "Hyde Park", "42": "Woodlawn", "43": "South Shore", "44": "Chatham", "45": "Avalon Park", "46": "South Chicago", "47": "Burnside", "48": "Calumet Heights", "49": "Roseland", "5": "North Center", "50": "Pullman", "51": "South Deering", "52": "East Side", "53": "West Pullman", "54": "Riverdale", "55": "Hegewisch", "56": "Garfield Ridge", "57": "Archer Heights", "58": "Brighton Park", "59": "Mckinley Park", "6": "Lake View", "60": "Bridgeport", "61": "New City", "62": "West Elsdon", "63": "Gage Park", "64": "Clearing", "65": "West Lawn", "66": "Chicago Lawn", "67": "West Englewood", "68": "Englewood", "69": "Greater Grand Crossing", "7": "Lincoln Park", "70": "Ashburn", "71": "Auburn Gresham", "72": "Beverly", "73": "Washington Heights", "74": "Mount Greenwood", "75": "Morgan Park", "76": "Ohare", "77": "Edgewater", "8": "Near North Side", "9": "Edison Park"}, "meta": {"n": 605319, "year": 2025, "total": 9069747513.81, "med_bill": 5085.17, "med_sq": 1.2727219010370696}, "histNote": "Board of Review 2015–2025, Assessor 2021–2026", "method": "<p><b>Market value.</b> A gradient-boosted model trained on 348,852 arm's-length sales of City of Chicago residential property (2014–2026; same filters as suburban Cook), using size, land, age, rooms, construction, location, neighborhood and sale date. Each home is valued as of January 1 by a model that never saw that home's own sales. Median error on held-out sales is 17.7%, worse than the suburbs' 12% because the Assessor has no unit size for most Chicago condos.</p>\n<p><b>Over-assessment.</b> The Assessor's market value is assessed value × 10. We compare its ratio to our market value against the neighborhood median (houses and condos separately), and compare assessed value per square foot against the neighborhood median. \"Fair\" assessed value is the lower benchmark; estimated savings apply the cut to the 2025 tax rate and equalizer.</p>\n<p><b>Exemptions.</b> Values, ratios and odds use the assessed value before exemptions. Exemptions only reduce the tax bill.</p>\n<p><b>Appeal odds.</b> Two models trained on past outcomes: Board of Review decisions 2015–2025 (2.07M residential appeals in the city) and Assessor appeals 2021–2026 (803k). Held out: Board of Review tested on 2025 after training on 2015–2024, AUC 0.80, forecast average 24% against an actual 26%. Assessor stage tested on 2026, AUC 0.81, but the top decile is over-forecast (58% predicted, 37% actual). Condos at the Board of Review use the township condo rate, as in the suburbs.</p>\n<p><b>Groups.</b> Homes are grouped by the Assessor's Chicago community area; the eight Assessor townships are also in the Towns table.</p>\n<p><b>What the odds mean.</b> The chance of some reduction <i>if the owner files</i>, learned from people who did file. Not the size of the cut, and not legal advice. Data: Cook County Assessor and Board of Review open data, PTAXSIM 2025.0.0.</p>", "mapNote": "<p>Bills are PTAXSIM 2025.0.0 tax bills for tax year 2025, summed over all PINs that share a parcel polygon. Land area is the polygon's area. Appeal layers come from the Chicago appeal model (2026 assessments, houses and condos). Lots are labelled by community area.</p>"}, "lake": {"name": "Lake County", "long": "Lake County", "short": "Lake County", "pinLen": 10, "lv": 3, "odds": 1, "ccao": 0, "sales": 1, "year": 2025, "grp": "township", "lvlMuni": "City or village (mailing city)", "lvlTwp": "Township", "T": {"1": "Antioch", "10": "Moraine", "11": "Newport", "12": "Shields", "13": "Vernon", "14": "Warren", "15": "Wauconda", "16": "Waukegan", "17": "West Deerfield", "18": "Zion", "2": "Avon", "3": "Benton", "4": "Cuba", "5": "Ela", "6": "Fremont", "7": "Grant", "8": "Lake Villa", "9": "Libertyville"}, "meta": {"n": 276767, "year": 2025, "total": 2893106440.38, "med_bill": 8212.34, "med_sq": 0.7091153126082761}, "histNote": "Lake County Board of Review 2023–2025", "method": "<p><b>Values.</b> Lake County assesses at one third of market value, so the Assessor's market value is assessed value × 3. The assessed value shown is the 2025 value after any 2025 Board of Review change; 2026 values are not yet in the county's public extract (the extract was last updated March 3, 2026).</p>\n<p><b>Market value.</b> A gradient-boosted model trained on 128,450 sales recorded in the Chief County Assessment Office's 2024 and 2025 data extracts (the last two sales per parcel, warranty and trustee deeds, $30k–$15M, 2014–2026), using living area, lot, age, rooms, style, condition, location, neighborhood and sale date. Median error on held-out sales: 11%. <b>Six townships (Cuba, Ela, Grant, Libertyville, Shields, Vernon) no longer send house details to the county</b>, so homes there are valued without living area, bedrooms or baths, and their per-square-foot comparisons are blank.</p>\n<p><b>Over-assessment.</b> The home's ratio of assessed value × 3 to our market value, against the neighborhood median; and assessed value per square foot against the neighborhood median. \"Fair\" is the lower benchmark; savings use the 2025 tax rate (Lake County's equalizer is 1.0).</p>\n<p><b>Appeal odds.</b> One model, trained on the Lake County Board of Review's published decisions for 2023–2025 (27,475 residential complaints; success = any decrease), with the township's past success rate as a baseline. Tested on 2025 after training on 2023–2024: AUC 0.65 (0.5 is a coin flip), forecast average 27% against an actual 33%. That is much weaker than Cook's models because only three years of decisions are published, so treat the odds as a rough guide. Lake County has no separate Assessor appeal stage in this data.</p>\n<p><b>Exemptions.</b> The extract gives the total exemption amount only, not the type.</p>\n<p><b>What the odds mean.</b> The chance of some reduction <i>if the owner files</i>. Not legal advice. Data: Lake County Chief County Assessment Office data extracts (2024, 2025), Board of Review final decisions 2023–2025, Lake County GIS tax parcels.</p>", "mapNote": "<p>Bills are the 2025 real estate tax in the Lake County assessment data extract (tax year 2024, payable 2025, as the county labels it), one dot per parcel at its centroid, sized by parcel area from Lake County GIS. Town names are the property's mailing city. Appeal layers use the Board of Review model; there is no Assessor-stage odds layer.</p>"}, "dup": {"name": "DuPage County", "long": "DuPage County", "short": "DuPage", "pinLen": 10, "lv": 3, "odds": 0, "ccao": 0, "sales": 0, "year": 2025, "grp": "township", "lvlMuni": "City or village", "lvlTwp": "Township", "T": {"01": "Wayne", "02": "Bloomingdale", "03": "Addison", "04": "Winfield", "05": "Milton", "06": "York", "07": "Naperville", "08": "Lisle", "09": "Downers Grove (north)", "10": "Downers Grove (south)"}, "meta": {"n": 321690, "year": 2025, "total": 3626121893.8, "med_bill": 8577.71, "med_sq": 0.880679817726135}, "histNote": "", "method": "<p><b>What DuPage publishes.</b> DuPage County's GIS publishes every parcel with its assessed value, class, tax rate and bill for each year 2020–2025, plus building footprints. It does not publish sales, house details (living area, bedrooms, baths) or Board of Review decisions in bulk, so this section has <b>no sales-based market value and no appeal odds</b>.</p>\n<p><b>Values.</b> DuPage assesses at one third of market value, so the Assessor's market value is assessed value × 3. Values are the final 2025 values.</p>\n<p><b>Neighbor comparison.</b> In place of a sales check, each home's assessed value per square foot of building footprint is compared with the median for homes in the same tax code (houses and condos separately; at least 20 homes). Footprint is the ground area of the buildings on the lot, not living area, so a two-storey house has about half its living area as footprint. A home well above its neighbors on this measure may be worth checking against recent sales of similar homes, but this is a screen, not evidence for an appeal. Condo units have no footprint of their own.</p>\n<p><b>Change since 2020.</b> The home's assessed value now against 2020, beside the median change for its tax code.</p>\n<p>Data: DuPage County GIS assessment parcels 2020–2025 and building footprints.</p>", "mapNote": "<p>Bills are the 2025 tax amounts on DuPage County's assessment parcels, one dot per parcel, sized by parcel area. Condo units without their own parcel polygon are not drawn. There are no appeal odds or savings layers for DuPage; \"Above neighbors\" shows how far a home's assessed value per square foot of building footprint sits above the median in its tax code.</p>"}};
+(function(){const m=location.hash.match(/^#(chi|lake|dup)(?:\/|$)/);window.RG=m?m[1]:'sub';window.RC=RCS[RG];
+ window.RB=RG==='sub'?'':'r/'+RG+'/';
+ window.H=v=>RG==='sub'?'#'+v:'#'+RG+'/'+v;
+ window.VH=()=>{const h=location.hash.slice(1);return RG==='sub'?h:h.replace(/^[a-z]+\/?/,'')};
+ addEventListener('hashchange',e=>{const m=location.hash.match(/^#(chi|lake|dup)(?:\/|$)/);const r=m?m[1]:'sub';if(r!==RG){e.stopImmediatePropagation();location.reload()}});
+})();
+</script><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+<header class="topbar"><div class="tb">
+<a class="brand" href="#map">Chicagoland property tax</a>
+<nav class="rnav" id="rnav" aria-label="Region"><a href="#map" data-r="sub">Suburban Cook</a><a href="#chi/map" data-r="chi">City of Chicago</a><a href="#lake/map" data-r="lake">Lake County</a><a href="#dup/map" data-r="dup">DuPage County</a></nav>
+</div><div class="tb tb2">
+<nav aria-label="Page"><a href="#map" id="nm">Map</a><a href="#lookup" id="nl">Look up a home</a><a href="#candidates" id="nc">Appeal candidates</a><a href="#towns" id="nt">Towns</a></nav>
+<div class="sbox"><input id="q" autocomplete="off" placeholder="Search an address or PIN" aria-label="Address or PIN"><div id="sugg" role="listbox"></div></div>
+</div><div class="prog"><i id="pb"></i></div></header>
+<section id="vMap" hidden>
+<div class="mhead"><h1 id="mh1">Suburban Cook lots were billed $10.9 billion in property tax for 2025</h1>
+<p class="mut" style="margin:0" id="mlede">Colour every lot by its tax bill, or switch to appeal odds, over-assessment or estimated savings for homes and filter to the strongest candidates. Hover a dot for details; click a home to open it.</p>
+<div class="figs" id="figs"><div><b id="fTot">$10.87B</b><span>billed, all classes</span></div><div><b id="fN">811,838</b><span>lots mapped</span></div><div><b id="fMed">…</b><span id="fMedL">median bill per taxed lot</span></div><div><b id="fSq">…</b><span>median tax per sq ft of land</span></div></div></div>
+<div class="ctl">
+ <div class="seg" role="group" aria-label="Measure" id="mSeg"><button data-m="nom" aria-pressed="true">Total bill</button><button data-m="sq" aria-pressed="false">Per sq ft of land</button><button data-m="pb" aria-pressed="false">Appeal odds</button><button data-m="ov" aria-pressed="false">Over-assessed</button><button data-m="sv" aria-pressed="false">Est. savings</button></div>
+ <div class="chips" id="chips" aria-label="Property type"></div>
+ <span class="flt"><label class="lbl" for="fPb">Board odds</label><select id="fPb"><option value="0">Any</option><option value="50">50%+</option><option value="65">65%+</option><option value="75">75%+</option><option value="85">85%+</option></select></span>
+ <span class="flt"><label class="lbl" for="fOv">Over-assessed</label><select id="fOv"><option value="0">Any</option><option value="5">5%+</option><option value="10">10%+</option><option value="20">20%+</option><option value="30">30%+</option></select></span>
+ <span class="flt"><label class="lbl" for="fSv">Savings</label><select id="fSv"><option value="0">Any</option><option value="250">$250+/yr</option><option value="500">$500+/yr</option><option value="1000">$1,000+/yr</option><option value="2500">$2,500+/yr</option></select></span>
+ <label class="lbl" for="mSel">Zoom to</label><select id="mSel"><option value="">All of suburban Cook</option></select>
+</div>
+<div class="map">
+ <div id="bmap"></div>  <div id="deck"></div>  <button id="bmT" class="bmT" aria-pressed="true" title="Show or hide the street map">Streets</button>  <div class="attr" id="bmA"><a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank" rel="noopener">OpenMapTiles</a> Data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors</div>
+ <div id="mload">Loading lots… 0 of 7.4 MB</div>
+ <div class="mlegend" id="mlegend"></div>
+ <div class="muni" id="muni"></div>
+ <div class="lot" id="lot" aria-live="polite"></div>
+</div>
+<div class="mnotes"><details id="mdet"><summary>How the map is built</summary>
+<h2>How this is built</h2>
+<p>Bills are PTAXSIM 2025.0.0 <code>tax_bill_total</code> for tax year 2025, summed over all PINs that share a parcel polygon (so a condo building shows the sum of its units). Land area is the polygon's area in Illinois State Plane East feet. Dots sit at the parcel centroid and are sized to a circle of the lot's area, so at close zoom they read as the parcels themselves.</p>
+<p>Colours are nine quantile classes of taxed lots under the current filter, each holding about the same number of lots. Lots billed $0 (mostly exempt: churches, schools, forest preserves, government) are grey. Property types use the Assessor's major class: residential 2, 3 and 9; commercial and industrial 5 to 8; vacant 1; exempt and not-for-profit 0 and 4.</p>
+<p>Appeal measures come from the appeal finder (2026 assessments, houses and condos only; vacant residential land is left out). A lot holding several homes, such as a condo building, shows its strongest candidate: the unit with the highest Board odds × estimated savings. Odds are the modelled chance of some reduction if the owner files at the Board of Review; "over-assessed" is the cut to a fair assessed value as a share of today's; savings apply that cut to the 2025 tax rate before exemptions. With an appeal filter on, only homes that pass it are drawn.</p>
+<p>Not shown: 2 PINs with no polygon. Per square foot is per square foot of land, not building area, which the Assessor only records for houses and condos.</p>
+</details></div>
+</section>
+<div class="band">
+<section id="vLookup" hidden>
+<h1 style="margin-top:8px" id="lh1">Is this home fairly assessed, and would an appeal win?</h1>
+<div class="mut" id="llede">818,140 suburban Cook houses and condos (residential classes, not vacant land), 2026 assessments. Search an address or PIN in the bar above.</div>
+<div id="pst" class="small mut">Loading the address index…</div>
+<div id="res"><div class="empty">Pick a home to see its assessment, appeal odds, ranks, comparable homes and appeal history.</div></div>
+</section>
+
+<section id="vCand" hidden>
+<h2 style="margin-top:8px" id="ch2">Top appeal candidates by township</h2>
+<div class="filters">
+<div><label for="ctw" id="ctwl">Township</label><select id="ctw"></select></div>
+<div><label for="ctype">Type</label><select id="ctype"><option value="all">Houses and condos</option><option value="0">Houses</option><option value="1">Condos</option></select></div>
+<div><label for="cmin">Board of Review odds at least</label><select id="cmin"><option value=".5">50%</option><option value=".65" selected>65%</option><option value=".75">75%</option><option value=".85">85%</option></select></div>
+<div><label for="csort">Sort by</label><select id="csort"><option value="ev">Expected savings (odds × savings)</option><option value="p">Odds</option><option value="s">Estimated savings</option></select></div>
+</div>
+<div id="cst" class="small mut"></div>
+<div class="scroll"><table class="stack" id="ctab"></table></div>
+</section>
+
+<section id="vTowns" hidden>
+<h2 id="th2">How each town compares across suburban Cook</h2>
+<p class="mut" id="tlede"></p>
+<div class="filters">
+<div><label for="tlev">Group by</label><select id="tlev"><option value="muni" id="tlm">City or village</option><option value="twp" id="tlt">Township</option></select></div>
+<div><label for="tq">Find</label><input id="tq" placeholder="Town name" autocomplete="off"></div>
+</div>
+<div class="small mut">Click a column heading to sort and rank by it. Rank 1 = highest.</div>
+<div class="scroll"><table id="ttab"></table></div>
+<p class="small mut" id="tnote">Over/under vs suburban median: the town's median ratio of Assessor value to our sales-based value, compared with the suburban Cook median (0.914). Positive means homes there are assessed higher relative to what they sell for. "Over-assessed vs neighbors" is the share of homes assessed 10%+ above their own neighborhood's ratio; "under" is 10%+ below. Candidates: Board odds 65%+ and estimated savings $250+ a year. Towns with fewer than 50 homes are left out; unincorporated areas are grouped by township.</p>
+</section>
+
+<details id="fdet"><summary>How the numbers are made, and how far to trust them</summary>
+<p><b>Market value.</b> A gradient-boosted model trained on 405,517 arm's-length sales of suburban residential property (2014–2026; warranty and trustee deeds, single-parcel, $30k–$15M, no repeat sale within a year), using size, land, age, rooms, construction, location, neighborhood and sale date. Each home is valued as of January 1 by a model that never saw that home's own sales. Median error on held-out sales is 12%, so a single home's estimate can easily be off by that much.</p>
+<p><b>Over-assessment.</b> The Assessor's market value is assessed value × 10. We compare its ratio to our market value against the median ratio in the same neighborhood (houses and condos separately), and compare assessed value per square foot against the neighborhood median. "Fair" assessed value is the lower of the two benchmarks; estimated savings apply the reduction to the home's 2025 tax rate and the 3.03 equalizer, before exemptions.</p>
+<p><b>Exemptions.</b> Assessed values, ratios, over-assessment and appeal odds all use the assessed value before exemptions, so a missing homeowner or senior exemption does not make a home look over-assessed. Exemptions only reduce the tax bill: they come off the equalized value. Tax comparisons rank the bill before exemptions; the actual bill is shown too. Estimated savings are before exemptions.</p>
+<p><b>Appeal odds.</b> Two models trained on past outcomes: Board of Review decisions 2015–2025 (2.2M residential appeals, success = any decrease) and Assessor appeals 2021–2026 (950k, success = certified value below mailed value). Inputs include the over-assessment measures, last year's change in value, the neighborhood's change, past appeals and their results, a recent sale price, size, land and age. Board leniency swings a lot by year (township success rates ran from 17% to 86%), so the models learn odds relative to each township's rate, and the 2026 forecast uses the township's 2023–2025 average.</p>
+<p><b>Held-out checks.</b> Board of Review, houses, tested on 2025 appeals after training on 2015–2024: AUC 0.79 (0.5 is a coin flip); forecast average 46% against an actual 51%, because 2025 was a lenient year. Assessor stage, tested on 2026: AUC 0.74, forecast average 14% against 15%, with the top decile at 51% forecast and 44% actual. <b>Condos at the Board of Review could not be predicted unit by unit</b> (AUC 0.50: the Board decides them building by building, and condo success swung from 3% in 2021 to 51% in 2025), so condos show the township's recent condo rate there.</p>
+<p><b>What the odds mean.</b> The chance of some reduction <i>if the owner files</i>, learned from people who did file, many with an attorney. They are not the size of the reduction, and they are not legal advice. Data: Cook County Assessor and Board of Review open data, PTAXSIM 2025.0.0.</p>
+</details>
+</div>
+<script>
+{
+let T={10:'Barrington',11:'Berwyn',12:'Bloom',13:'Bremen',14:'Calumet',15:'Cicero',16:'Elk Grove',17:'Evanston',18:'Hanover',19:'Lemont',20:'Leyden',21:'Lyons',22:'Maine',23:'New Trier',24:'Niles',25:'Northfield',26:'Norwood Park',27:'Oak Park',28:'Orland',29:'Palatine',30:'Palos',31:'Proviso',32:'Rich',33:'River Forest',34:'Riverside',35:'Schaumburg',36:'Stickney',37:'Thornton',38:'Wheeling',39:'Worth'};
+const $=id=>document.getElementById(id);
+const MAPURL='https://claude.ai/artifact/BXVvFUYrWCSmV1NPxzTQYC';
+const SHARE=location.origin+location.pathname;
+if(RC.T)T=RC.T;
+const LV=RC.lv,RN=RC.long,PINRE=new RegExp('^p\\d{'+RC.pinLen+'}$');
+document.querySelectorAll('#rnav a').forEach(a=>a.classList.toggle('on',a.dataset.r===RG));
+document.querySelector('.brand').href=H('map');
+[['nm','map'],['nl','lookup'],['nc','candidates'],['nt','towns']].forEach(([i,v])=>$(i).href=H(v));
+if(!RC.odds)$('nc').hidden=true;
+if(RG!=='sub'){
+  document.title=RC.name+' property tax'+(RC.odds?' and appeals':'');
+  $('lh1').textContent=RC.odds?'Is this home fairly assessed, and would an appeal win?':'How does this home’s assessment compare with its neighbors?';
+  $('llede').textContent=RC.name+' houses and condos, '+RC.year+' assessments. Search an address or PIN in the bar above.';
+  $('ch2').textContent='Top appeal candidates by '+RC.grp;$('ctwl').textContent=RC.grp[0].toUpperCase()+RC.grp.slice(1);
+  $('th2').textContent='How each town compares across '+RC.long;
+  $('tlm').textContent=RC.lvlMuni;$('tlt').textContent=RC.lvlTwp;
+  $('tnote').textContent=RC.sales?`Over/under vs ${RC.short} median: the town's median ratio of the Assessor's market value (assessed value × ${LV}) to our sales-based value, compared with the ${RC.short} median. Positive means homes there are assessed higher relative to what they sell for. "Over-assessed vs neighbors" is the share of homes assessed 10%+ above their own neighborhood's ratio; "under" is 10%+ below. Candidates: Board odds 65%+ and estimated savings $250+ a year.`:'Medians of 2025 assessed values and tax bills. DuPage publishes no sales, so there is no sales-based comparison here.';
+  const fd=$('fdet');fd.innerHTML='<summary>How the numbers are made, and how far to trust them</summary>'+RC.method;
+  const md=$('mdet');md.innerHTML='<summary>How the map is built</summary>'+RC.mapNote;
+}
+const dpin=p=>RC.pinLen===14?p.replace(/^(\d\d)(\d\d)(\d{3})(\d{3})(\d{4})$/,'$1-$2-$3-$4-$5'):p.replace(/^(\d\d)(\d\d)(\d{3})(\d{3})$/,'$1-$2-$3-$4');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const usd=v=>v==null||isNaN(v)?'–':'$'+Math.round(v).toLocaleString('en-US');
+const num=(v,d=0)=>v==null||isNaN(v)?'–':(+v).toLocaleString('en-US',{maximumFractionDigits:d});
+const pct=v=>v==null?'–':Math.round(v*100)+'%';
+const EXN={total:'Total exemptions',homeowner:'Homeowner',senior:'Senior',freeze:'Senior freeze',disabled:'Disabled persons',vet_dis_ge70:'Disabled veteran (70%+)',vet_dis_100:'Disabled veteran (100%)',vet_dis_50_69:'Disabled veteran (50–69%)',vet_dis_lt50:'Disabled veteran (under 50%)',longtime_homeowner:'Long-time homeowner',wwii:'WWII veteran',vet_returning:'Returning veteran'};
+async function unpackResp(r,onp){
+  const len=+r.headers.get('content-length')||0,rd=r.body.getReader(),parts=[];let got=0;
+  for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;onp&&onp(got,len)}
+  const txt=new TextDecoder().decode(await new Blob(parts).arrayBuffer());
+  const bin=atob(txt),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  return new TextDecoder().decode(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+}
+let IDX=[],UP=[];const shards={};
+async function shard(t){
+  if(!shards[t])shards[t]=fetch(RB+'d/t'+t+'.txt').then(r=>{if(!r.ok)throw Error('shard');return unpackResp(r)}).then(s=>{
+    const j=JSON.parse(s),C=j.cols,rows=j.rows.map(a=>{const o={};C.forEach((k,i)=>o[k]=a[i]);o.av=o.av_cert??o.av_mailed;o.mv=o.av*LV;o.age=o.yrblt&&RC.sales?2026-o.yrblt:null;o.bill_sf=o.bill25&&o.bldg_sf?o.bill25/o.bldg_sf:null;o.billg_sf=o.billg&&o.bldg_sf?o.billg/o.bldg_sf:null;o.twp=t;return o});
+    const byN={};for(const o of rows){(byN[o.nbhd+'_'+o.is_condo]??=[]).push(o)}
+    const med=a=>{a=a.filter(x=>x!=null&&isFinite(x)).sort((x,y)=>x-y);return a.length?a[a.length>>1]:null};
+    for(const k in byN){const g=byN[k];g.medRatio=med(g.map(o=>o.ratio));g.medAvsf=med(g.map(o=>o.avsf));g.medG5=med(g.map(o=>o.av20?o.av/o.av20:null))}
+    return{rows,byN,byPin:new Map(rows.map(o=>[o.pin,o]))}});
+  return shards[t];
+}
+// address index
+fetch(RB+'d/idx.txt').then(r=>unpackResp(r,(g,l)=>{$('pb').style.width=(l?Math.min(100,g/l*100):Math.min(95,g/6.2e4))+'%';$('pst').textContent='Loading the address index… '+(g/1e6).toFixed(1)+' MB'})).then(s=>{
+  IDX=s.split('\n').map(l=>l.split('|'));UP=IDX.map(a=>(a[0]+' '+a[1]+' '+a[2]).toUpperCase());
+  $('pb').style.width='100%';setTimeout(()=>{$('pb').parentNode.style.visibility='hidden'},600);$('pst').textContent=IDX.length.toLocaleString('en-US')+' homes indexed.';if(PINRE.test(VH()))route();
+}).catch(()=>{$('pst').textContent='The address index did not load. Reload the page to try again.'});
+let kSel=-1,hits=[];
+function search(){
+  const raw=$('q').value.trim().toUpperCase();const digits=raw.replace(/[^0-9]/g,'');
+  const toks=raw.split(/[\s,]+/).filter(Boolean);hits=[];
+  if(!toks.length||!IDX.length){$('sugg').style.display='none';return}
+  if(digits.length>=10&&digits.length===raw.replace(/[-\s]/g,'').length){for(let i=0;i<IDX.length&&hits.length<12;i++)if(IDX[i][2].startsWith(digits))hits.push(i)}
+  else{const f=toks[0],st=[],rest=[];for(let i=0;i<UP.length&&st.length<12;i++){const u=UP[i];if(!toks.every(t=>u.includes(t)))continue;
+    const a=u.slice(0,u.length-IDX[i][2].length-1);if(!toks.every(t=>a.includes(t)))continue;(a.startsWith(f+' ')||a===f||a.startsWith(f)?st:rest).push(i)}
+    hits=st.concat(rest).slice(0,12)}
+  kSel=-1;$('sugg').innerHTML=hits.length?hits.map((i,n)=>`<button data-i="${i}" role="option">${esc(IDX[i][0]||'(no address)')}, ${esc(IDX[i][1])} <span class="mut small">${dpin(IDX[i][2])}</span></button>`).join(''):'<div class="small mut" style="padding:10px 14px">No match. Try the house number and street name only.</div>';
+  $('sugg').style.display='block';
+}
+let tq;$('q').addEventListener('input',()=>{clearTimeout(tq);tq=setTimeout(search,140)});
+$('q').addEventListener('keydown',e=>{const b=[...$('sugg').querySelectorAll('button')];if(!b.length)return;
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();kSel=(kSel+(e.key==='ArrowDown'?1:-1)+b.length)%b.length;b.forEach((x,i)=>x.classList.toggle('k',i===kSel))}
+  if(e.key==='Enter'){e.preventDefault();(b[kSel]||b[0]).click()}if(e.key==='Escape')$('sugg').style.display='none'});
+$('sugg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=IDX[+b.dataset.i];$('sugg').style.display='none';$('q').value='';$('q').blur();location.hash=H('p'+a[2])});
+document.addEventListener('click',e=>{if(!e.target.closest('.sbox'))$('sugg').style.display='none'});
+
+function pctIn(arr,v,key){if(v==null)return null;let lo=0,n=0;for(const o of arr){const x=o[key];if(x==null)continue;n++;if(x<v)lo++}return n?Math.round(lo/(n-1||1)*100):null}
+async function show(pin){
+  const e=IDX.find(a=>a[2]===pin);if(!e){$('res').innerHTML='<div class="empty">That PIN is not in this list of '+esc(RC.name)+' homes.</div>';return}
+  $('res').innerHTML='<div class="empty">Loading '+esc(T[e[3]]||'')+' '+RC.grp+'…</div>';
+  let S;try{S=await shard(e[3])}catch{$('res').innerHTML='<div class="empty">That area’s data did not load. Try again.</div>';return}
+  const h=S.byPin.get(pin);if(!h){$('res').innerHTML='<div class="empty">No '+RC.year+' record for that PIN.</div>';return}
+  const g=S.byN[h.nbhd+'_'+h.is_condo];const kind=h.is_condo?'condos':'houses';
+  const relR=h.ratio&&g.medRatio?h.ratio/g.medRatio-1:null,relS=h.avsf&&g.medAvsf?h.avsf/g.medAvsf-1:null;
+  const over=h.av_over>0&&(relR>0.05||relS>0.05);
+  const verdict=!RC.sales?(relS==null?`<p class="verdict">No building footprint on file, so there is no per-square-foot comparison.</p>`:relS>0.1?`<p class="verdict over">Assessed ${pct(relS)} above similar ${kind} in its tax code, per square foot of building footprint.</p>`:relS<-0.1?`<p class="verdict fair">Assessed ${pct(-relS)} below similar ${kind} in its tax code, per square foot of building footprint.</p>`:`<p class="verdict fair">Assessed in line with similar ${kind} in its tax code.</p>`):over?`<p class="verdict over">Looks over-assessed by about ${pct(h.av_over/h.av)} of assessed value.</p>`:`<p class="verdict fair">Assessed in line with, or below, similar ${kind} nearby.</p>`;
+  // history
+  const hist=(h.hist||'').split(';').filter(Boolean).map(s=>{const[y,st,a,b,w]=s.split(':');return{y:+y,st,a:+a,b:+b,w:+w}}).sort((x,y)=>y.y-x.y||x.st.localeCompare(y.st));
+  let nb=0,nw=0;for(const o of g)for(const s of (o.hist||'').split(';'))if(s.includes(':B:')&&+s.slice(0,4)>=2023){nb++;if(s.endsWith(':1'))nw++}
+  // comps
+  const comps=g.filter(o=>o.pin!==h.pin&&o.avsf).map(o=>({o,d:Math.abs(Math.log((o.bldg_sf||1)/(h.bldg_sf||1)))*2+Math.abs((o.age??50)-(h.age??50))/40+Math.abs((o.beds??0)-(h.beds??0))*.15+(o.class===h.class?0:.3)})).sort((a,b)=>a.d-b.d).slice(0,10).map(x=>x.o);
+  const cAvsf=comps.length?comps.map(o=>o.avsf).sort((a,b)=>a-b)[comps.length>>1]:null;
+  const M=[['Assessor market value','mv',usd],['Assessed value per sq ft'+(RC.sales?'':' of footprint'),'avsf',v=>'$'+num(v,2)],[RC.sales?'Living area (sq ft)':'Building footprint (sq ft)','bldg_sf',num],['Lot size (sq ft)','land_sf',num],['Bedrooms','beds',num],['Bathrooms','baths',v=>num(v,1)],['Age (years)','age',num],['2025 tax bill before exemptions','billg',usd],['Tax per sq ft before exemptions','billg_sf',v=>'$'+num(v,2)],['2025 tax bill after exemptions','bill25',usd],['Assessment-to-value ratio','ratio',v=>num(v,3)],['Our market value','emv',usd]].filter(([,k])=>RC.sales||!['beds','baths','ratio','emv'].includes(k));
+  const pcKey={mv:'pc_mv_assessor',avsf:'pc_avsf',bldg_sf:'pc_bldg_sf',land_sf:'pc_land_sf',beds:'pc_beds',baths:'pc_baths',age:'pc_age',bill25:'pc_bill25',bill_sf:'pc_bill_sf',billg:'pc_billg',billg_sf:'pc_billg_sf',ratio:'pc_ratio',emv:'pc_emv'};
+  const bar=v=>v==null?'–':`<div style="display:flex;gap:8px;align-items:center"><div class="bar" style="flex:1"><i style="width:${v}%"></i></div><span style="width:3ch;text-align:right">${v}</span></div>`;
+  const ordinal=p=>p==null?'':'';
+  $('res').innerHTML=`
+  <div class="top"><div>
+    <h2 style="margin-top:0">${esc(h.addr||'(no address)')}, ${esc(h.city||'')}</h2>
+    <div class="share"><button class="sh" id="shb">Copy link to this home</button><input id="shu" readonly value="${SHARE}${H('p'+esc(h.pin))}" aria-label="Link to this home"></div>
+    <div class="mut small">PIN ${dpin(h.pin)} · class ${esc(h.class)} · ${esc(T[h.twp])} ${RC.grp} · ${RG==='dup'?'tax code':'neighborhood'} ${esc(String(h.nbhd).replace(/\.0$/,''))} (${g.length.toLocaleString('en-US')} ${kind})</div>
+    ${verdict}
+    <div id="apSlot"></div>
+    ${!RC.odds?`<div class="rnote small">DuPage County does not publish sales or Board of Review decisions in bulk, so there are no appeal odds or sales-based market value here. See “How the numbers are made” below.</div>`:`<div class="odds"${RC.ccao?'':' style="grid-template-columns:minmax(0,1fr)"'}>
+      <div class="odd"><span class="small mut">If appealed at the Board of Review</span><b>${pct(h.p_bor)}</b><div class="meter"><i style="width:${(h.p_bor||0)*100}%"></i></div><div class="small mut">${h.is_condo&&RG!=='lake'?'Township condo rate, 2023–25 (condos are decided building by building)':RG==='lake'?'Chance of some reduction, based on '+RC.year+' values. A rough guide: see below.':'Chance of some reduction'}</div></div>
+      ${RC.ccao?`<div class="odd"><span class="small mut">If appealed at the Assessor</span><b>${pct(h.p_ccao)}</b><div class="meter"><i style="width:${(h.p_ccao||0)*100}%"></i></div><div class="small mut">On the 2026 mailed value</div></div>`:''}
+    </div>`}
+    <dl>
+      <dt>Assessed value, ${RC.year}, before exemptions ${RG==='sub'||RG==='chi'?(h.av_cert!=null?'(Assessor certified)':'(mailed)'):'(final)'}</dt><dd>${usd(h.av)}</dd>
+      <dt>Assessor’s market value (AV × ${LV})</dt><dd>${usd(h.mv)}</dd>
+      ${RC.sales?`<dt>Our sales-based market value</dt><dd>${usd(h.emv)}</dd>
+      <dt>Ratio: this home / neighborhood median</dt><dd>${num(h.ratio,3)} / ${num(g.medRatio,3)}</dd>`:`<dt>Assessed value in 2020</dt><dd>${usd(h.av20)}</dd>
+      <dt>Change since 2020: this home / tax code median</dt><dd>${h.av20?pct(h.av/h.av20-1):'–'} / ${pct(g.medG5!=null?g.medG5-1:null)}</dd>`}
+      <dt>AV per sq ft${RC.sales?'':' of footprint'}: this home / neighborhood / 10 comps</dt><dd>${h.avsf?'$'+num(h.avsf,2):'–'} / ${g.medAvsf?'$'+num(g.medAvsf,2):'–'} / ${cAvsf?'$'+num(cAvsf,2):'–'}</dd>
+      <dt>${RC.sales?'Fair assessed value (lower benchmark)':'Assessed value at the neighbor median per sq ft'}</dt><dd>${usd(h.fair_av)}</dd>
+      ${RC.sales?`<dt>Estimated yearly savings if cut to fair</dt><dd><b>${usd(h.est_savings)}</b></dd>`:''}
+      <dt>2025 tax bill before exemptions${RG==='sub'||RG==='chi'?'':' (estimated)'}</dt><dd>${usd(h.billg)}</dd>
+      <dt>Exemptions on the 2025 bill</dt><dd>${h.exe?h.exe.split(',').map(x=>{const[t,a]=x.split(':');return esc(EXN[t]||t)+' '+usd(a*h.rate/100)}).join('<br>'):'None'}</dd>
+      <dt>2025 tax bill after exemptions</dt><dd>${usd(h.bill25)}</dd>
+      ${RC.sales?`<dt>Last recorded sale</dt><dd>${h.last_sale?usd(h.last_sale)+' ('+esc(h.last_sale_date)+')':'None since 2014'}</dd>`:''}
+    </dl>
+  </div>
+  <div><div class="fig"><svg id="sc" role="img" aria-label="Neighborhood scatter of living area against Assessor market value"></svg></div>
+   <div class="legend"><span><i style="background:var(--mut);opacity:.5"></i>Neighbors</span><span><i style="background:var(--blue)"></i>10 closest comps</span><span><i style="background:var(--red)"></i>This home</span><span>Line: neighborhood median value per sq ft</span></div>
+   <h2 style="margin-top:22px">Nearby homes</h2><div class="small mut">Homes within about half a mile, coloured by ${RC.odds?'Board of Review appeal odds':'tax-code percentile of assessed value per sq ft of footprint'}. Click a dot to open that home.</div>
+   <div class="fig mini"><svg id="mm" role="img" aria-label="Map of nearby homes coloured by appeal odds"></svg></div>
+   <div class="legend"><span><i style="background:#ffe08a"></i>under ${RC.odds?'40%':'40th'}</span><span><i style="background:#f7871f"></i>${RC.odds?'40–70%':'40th–70th'}</span><span><i style="background:#b0220f"></i>${RC.odds?'70%+':'70th+'}</span><span><i style="background:none;border:2px solid var(--blue)"></i>This home</span></div>
+   <a class="mapbtn" href="${H('m'+esc(h.pin))}">Open on the big map, centered here</a></div></div>
+  <h2>How this home ranks</h2><div class="small mut">Percentile: share of ${kind} with a lower value. 100 = highest.</div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Metric</th><th class="n">This home</th><th>In neighborhood</th><th>In ${esc(RC.short||'suburban Cook')}</th></tr></thead><tbody>
+  ${M.map(([l,k,f])=>`<tr><td>${l}</td><td class="n">${f(h[k])}</td><td>${bar(pctIn(g,h[k],k))}</td><td>${bar(h[pcKey[k]])}</td></tr>`).join('')}</tbody></table></div>
+  <h2>Comparable ${kind} in the ${RG==='dup'?'tax code':'neighborhood'}</h2><div class="small mut">Closest on ${RC.sales?'living area, age, bedrooms and class':'building footprint and age'}.</div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Address</th><th class="n">Sq ft</th><th class="n">Built</th><th class="n">Beds</th><th class="n">Assessed value</th><th class="n">AV / sq ft</th>${RC.sales?'<th class="n">Last sale</th>':''}</tr></thead><tbody>
+  ${[h,...comps].map(o=>`<tr class="${o===h?'me':''}"><td>${o===h?esc(o.addr)+' (this home)':`<button class="lk" data-p="${esc(o.pin)}">${esc(o.addr||dpin(o.pin))}</button>`}</td><td class="n">${num(o.bldg_sf)}</td><td class="n">${o.yrblt??'–'}</td><td class="n">${o.beds??'–'}</td><td class="n">${usd(o.av)}</td><td class="n">${o.avsf?'$'+num(o.avsf,2):'–'}</td>${RC.sales?`<td class="n">${o.last_sale?usd(o.last_sale)+' '+esc((o.last_sale_date||'').slice(0,4)):'–'}</td>`:''}</tr>`).join('')}</tbody></table></div>
+  ${RC.odds?`<h2>Appeal history</h2>`:''}
+  <div${RC.odds?'':' hidden'} class="small mut">Neighborhood: ${nb?`${nw.toLocaleString('en-US')} of ${nb.toLocaleString('en-US')} Board of Review appeals won a reduction in 2023–2025 (${pct(nw/nb)})`:'no Board of Review appeals recorded 2023–2025'}.</div>
+  ${hist.length?`<div class="scroll"><table class="stack"><thead><tr><th>Year</th><th>Where</th><th class="n">Before</th><th class="n">After</th><th class="n">Change</th><th>Result</th></tr></thead><tbody>
+  ${hist.map(r=>`<tr><td>${r.y}</td><td>${r.st==='B'?'Board of Review':'Assessor'}</td><td class="n">${usd(r.a)}</td><td class="n">${r.b?usd(r.b):'–'}</td><td class="n">${r.a&&r.b?pct(r.b/r.a-1):'–'}</td><td><span class="tag ${r.w?'tw':'tl'}">${r.w?'Reduced':'No change'}</span></td></tr>`).join('')}</tbody></table></div>`:(RC.odds?'<p class="mut">No appeals on record for this PIN ('+(RC.histNote||'Board of Review 2015–2025, Assessor 2021–2026')+').</p>':'')}`;
+  window.AP&&AP.mount({h,g,S,RG,RC,LV,T,RB,esc,usd,num,dpin});
+  const s=$('sc');const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const P={l:W<520?44:64,r:12,t:12,b:36};
+    const pts=g.filter(o=>o.bldg_sf&&o.mv);const xs=pts.map(o=>o.bldg_sf).sort((a,b)=>a-b),ys=pts.map(o=>o.mv).sort((a,b)=>a-b);
+    const q=(a,p)=>a[Math.floor(p*(a.length-1))];let x1=Math.max(q(xs,.99),h.bldg_sf||0)*1.05,y1=Math.max(q(ys,.99),h.mv)*1.05;
+    const X=v=>P.l+v/x1*(W-P.l-P.r),Y=v=>H-P.b-v/y1*(H-P.t-P.b);const cs=new Set(comps.map(o=>o.pin));
+    const tk=(m,n)=>{const st=Math.pow(10,Math.floor(Math.log10(m/n)));const f=[1,2,5,10].find(f=>m/(st*f)<=n);return Array.from({length:Math.floor(m/(st*f))+1},(_,i)=>i*st*f)};
+    let o=tk(x1,W<520?3:5).map(v=>`<line x1="${X(v)}" x2="${X(v)}" y1="${P.t}" y2="${H-P.b}" stroke="var(--line)"/><text x="${X(v)}" y="${H-P.b+16}" font-size="12" text-anchor="middle" fill="var(--mut)">${num(v)}</text>`).join('');
+    o+=tk(y1,4).map(v=>`<line x1="${P.l}" x2="${W-P.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${P.l-6}" y="${Y(v)+4}" font-size="12" text-anchor="end" fill="var(--mut)">${v>=1e6?'$'+(v/1e6)+'M':'$'+(v/1e3)+'k'}</text>`).join('');
+    o+=`<text x="${W-P.r}" y="${H-4}" font-size="12" text-anchor="end" fill="var(--mut)">${RC.sales?'Living area':'Building footprint'}, sq ft</text>`;
+    o+=pts.filter(p=>!cs.has(p.pin)&&p!==h).map(p=>`<circle cx="${X(p.bldg_sf).toFixed(1)}" cy="${Y(p.mv).toFixed(1)}" r="2.2" fill="var(--mut)" opacity=".35"/>`).join('');
+    if(g.medAvsf)o+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(x1)}" y2="${Y(g.medAvsf*LV*x1)}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+    o+=comps.filter(p=>p.bldg_sf&&p.mv).map(p=>`<circle cx="${X(p.bldg_sf)}" cy="${Y(p.mv)}" r="5" fill="var(--blue)"/>`).join('');
+    if(h.bldg_sf)o+=`<circle cx="${X(h.bldg_sf)}" cy="${Y(h.mv)}" r="9" fill="none" stroke="var(--red)" stroke-width="3"/><circle cx="${X(h.bldg_sf)}" cy="${Y(h.mv)}" r="4" fill="var(--red)"/>`;
+    else o+=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--mut)">No ${RC.sales?'living area':'building footprint'} on file for this home</text>`;
+    s.innerHTML=o};
+  const ro=new ResizeObserver(draw);ro.observe(s);
+  const mm=$('mm');const near=h.lat?S.rows.filter(o=>o.lat&&Math.abs(o.lat-h.lat)<0.0075&&Math.abs(o.lon-h.lon)<0.01):[];
+  const drawMM=()=>{const W=mm.clientWidth,H=mm.clientHeight;if(!W)return;if(!h.lat){mm.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="var(--mut)">No location on file</text>`;return}
+    const k=Math.cos(h.lat*Math.PI/180),sc=Math.min(W/(0.02*k),H/0.015);
+    const X=o=>W/2+(o.lon-h.lon)*k*sc,Y=o=>H/2-(o.lat-h.lat)*sc;
+    const cf0=p=>p==null?'#999':p<.4?'#ffe08a':p<.7?'#f7871f':'#b0220f';const cf=RC.odds?cf0:(p=>cf0(p));const ov=o=>RC.odds?o.p_bor:(o.pc_avsf==null?null:o.pc_avsf/100);const seen=new Set();
+    let o='';for(const r of near){if(r===h)continue;const x=X(r),y=Y(r);if(x<-4||x>W+4||y<-4||y>H+4)continue;const key=Math.round(x)+','+Math.round(y);if(seen.has(key))continue;seen.add(key);
+      o+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.6" fill="${cf(ov(r))}" data-p="${esc(r.pin)}" style="cursor:pointer"><title>${esc(r.addr||'')} · ${RC.odds?pct(r.p_bor):'pct '+(r.pc_avsf??'–')}</title></circle>`}
+    const mi=sc*k*0+sc*(0.25/69);o+=`<line x1="12" x2="${12+mi}" y1="${H-14}" y2="${H-14}" stroke="var(--ink)" stroke-width="2"/><text x="12" y="${H-20}" font-size="12" fill="var(--mut)">¼ mile</text>`;
+    o+=`<circle cx="${W/2}" cy="${H/2}" r="10" fill="none" stroke="var(--blue)" stroke-width="3"/><circle cx="${W/2}" cy="${H/2}" r="4.5" fill="${cf(ov(h))}"/>`;mm.innerHTML=o};
+  const ro2=new ResizeObserver(drawMM);ro2.observe(mm);
+  mm.onclick=e=>{const c=e.target.closest('circle[data-p]');if(c){location.hash=H('p'+c.dataset.p);scrollTo({top:0})}};
+}
+$('res').addEventListener('click',async e=>{if(e.target.id==='shb'){const u=$('shu');u.select();let ok=false;try{await navigator.clipboard.writeText(u.value);ok=true}catch{}e.target.textContent=ok?'Link copied':'Select the link and copy it';setTimeout(()=>{e.target.textContent='Copy link to this home'},2500);return}
+  const b=e.target.closest('button.lk');if(b){location.hash=H('p'+b.dataset.p);scrollTo({top:0})}});
+// towns
+let SUM=null,tsort=RC.sales?'cand':'mv_assessor',tdir=-1;
+let TC=[['homes','Homes',num],['mv_assessor','Median Assessor value',usd],['mv_est','Median sales-based value',usd],['vs_county','Over/under vs '+(RC.short||'suburban')+' median',v=>(v>0?'+':'')+pct(v)],['sh_over','Over-assessed vs neighbors',pct],['sh_under','Under-assessed vs neighbors',pct],['cand','Appeal candidates',num],['cand_sh','Candidates, share of homes',pct],['p_bor','Average Board odds',pct],['bill','Median 2025 tax bill',usd],['bill_sf','Median tax per sq ft',v=>'$'+num(v,2)],['sf','Median sq ft',num],['age','Median age',num]];
+if(!RC.sales)TC=TC.filter(([k])=>['homes','mv_assessor','bill','bill_sf','sf'].includes(k));
+if(!RC.sales)TC=TC.map(x=>x[0]==='sf'?['sf','Median footprint sq ft',num]:x[0]==='bill_sf'?['bill_sf','Median tax per footprint sq ft',x[2]]:x);
+async function towns(){
+  if(!SUM){$('tlede').textContent='Loading…';try{SUM=await fetch(RB+'d/summary.json').then(r=>r.json())}catch{$('tlede').textContent='The summary did not load. Try again.';return}}
+  const C=SUM.county;$('tlede').textContent=RC.sales?`${C.homes.toLocaleString('en-US')} homes. ${RG==='sub'?'Suburban':RC.short} median assessment ratio ${C.ratio}. ${C.cand.toLocaleString('en-US')} homes (${pct(C.cand/C.homes)}) look like appeal candidates.`:`${C.homes.toLocaleString('en-US')} homes.`;
+  const L=SUM[$('tlev').value],ci=Object.fromEntries(L.cols.map((c,i)=>[c,i]));
+  let R=L.rows.map(r=>{const o={};L.cols.forEach((c,i)=>o[c]=r[i]);o.cand_sh=o.cand/o.homes;return o});
+  const rk={};for(const [k] of TC){const srt=[...R].sort((a,b)=>(b[k]??-1e9)-(a[k]??-1e9));srt.forEach((o,i)=>{(rk[o.k]??={})[k]=i+1})}
+  R.sort((a,b)=>tdir*((a[tsort]??-1e9)-(b[tsort]??-1e9))||a.k.localeCompare(b.k));if(tsort==='k')R.sort((a,b)=>tdir*a.k.localeCompare(b.k)*-1);
+  const f=$('tq').value.trim().toUpperCase();const V=f?R.filter(o=>o.k.toUpperCase().includes(f)):R;const n=R.length;
+  $('ttab').innerHTML=`<thead><tr><th><button class="lk" data-s="k">${$('tlev').value==='twp'?'Township':'Town'}</button></th><th class="n">Rank of ${n}</th>${TC.map(([k,l])=>`<th class="n"><button class="lk" data-s="${k}">${l}${tsort===k?(tdir<0?' ↓':' ↑'):''}</button></th>`).join('')}</tr></thead><tbody>${V.map(o=>`<tr><td>${esc(o.k)}</td><td class="n">${tsort==='k'?'–':rk[o.k][tsort]}</td>${TC.map(([k,,fm])=>`<td class="n"${k==='vs_county'?` style="color:${o[k]>0.03?'var(--red)':o[k]<-0.03?'var(--blue)':'inherit'}"`:''}>${fm(o[k])}</td>`).join('')}</tr>`).join('')}</tbody>`;
+}
+$('ttab').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;const k=b.dataset.s;tdir=tsort===k?-tdir:-1;tsort=k;towns()});
+$('tlev').addEventListener('change',towns);let tqT;$('tq').addEventListener('input',()=>{clearTimeout(tqT);tqT=setTimeout(towns,120)});
+// candidates
+$('ctw').innerHTML=Object.entries(T).sort((a,b)=>a[1].localeCompare(b[1])).filter(([k])=>k!=='0').map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+async function cands(){
+  const t=$('ctw').value;$('cst').textContent='Loading '+T[t]+' '+RC.grp+'…';$('ctab').innerHTML='';
+  let S;try{S=await shard(t)}catch{$('cst').textContent='That township did not load. Try again.';return}
+  const ty=$('ctype').value,mn=+$('cmin').value,so=$('csort').value;
+  const L=S.rows.filter(o=>(ty==='all'||o.is_condo==+ty)&&o.p_bor>=mn&&o.est_savings>0);
+  const key=o=>so==='p'?o.p_bor:so==='s'?o.est_savings:o.p_bor*o.est_savings;L.sort((a,b)=>key(b)-key(a));
+  $('cst').textContent=`${L.length.toLocaleString('en-US')} of ${S.rows.length.toLocaleString('en-US')} homes in ${T[t]} ${RC.grp} pass. Showing the top 200.`;
+  $('ctab').innerHTML=`<thead><tr><th>Address</th><th>City</th><th class="n">Board odds</th>${RC.ccao?'<th class="n">Assessor odds</th>':''}<th class="n">Assessed value</th><th class="n">Fair value</th><th class="n">Est. savings / yr</th><th class="n">Past wins</th></tr></thead><tbody>${L.slice(0,200).map(o=>{const hs=(o.hist||'').split(';').filter(Boolean);return`<tr><td><button class="lk" data-p="${esc(o.pin)}">${esc(o.addr||dpin(o.pin))}</button></td><td>${esc(o.city)}</td><td class="n">${pct(o.p_bor)}</td>${RC.ccao?`<td class="n">${pct(o.p_ccao)}</td>`:''}<td class="n">${usd(o.av)}</td><td class="n">${usd(o.fair_av)}</td><td class="n">${usd(o.est_savings)}</td><td class="n">${hs.filter(s=>s.endsWith(':1')).length} of ${hs.length}</td></tr>`}).join('')}</tbody>`;
+}
+['ctw','ctype','cmin','csort'].forEach(i=>$(i).addEventListener('change',()=>{try{localStorage.setItem('af_'+RG+i,$(i).value)}catch{}cands()}));
+['ctw','ctype','cmin','csort'].forEach(i=>{try{const v=localStorage.getItem('af_'+RG+i);if(v&&[...$(i).options].some(o=>o.value===v))$(i).value=v}catch{}});
+$('ctab').addEventListener('click',e=>{const b=e.target.closest('button.lk');if(b){location.hash=H('p'+b.dataset.p);scrollTo({top:0})}});
+let candDone=false;
+let townsDone=false;
+function route(){const hs=VH();const isC=hs==='candidates'&&RC.odds,isT=hs==='towns',isM=hs===''||hs==='map'||new RegExp('^m\\d{'+RC.pinLen+'}$').test(hs),isL=!isC&&!isT&&!isM;
+  $('vMap').hidden=!isM;$('vLookup').hidden=!isL;$('vCand').hidden=!isC;$('vTowns').hidden=!isT;
+  $('nm').classList.toggle('on',isM);$('nl').classList.toggle('on',isL);$('nc').classList.toggle('on',isC);$('nt').classList.toggle('on',isT);
+  $("fdet").hidden=isM;
+  if(isM&&window.__mapInit)window.__mapInit();
+  if(isT&&!townsDone){townsDone=true;towns()}
+  if(isC&&!candDone){candDone=true;cands()}
+  if(PINRE.test(hs)&&IDX.length)show(hs.slice(1));}
+addEventListener('hashchange',()=>{route();if(!/^m/.test(VH()))scrollTo({top:0})});
+}
+</script>
+<script src="https://unpkg.com/deck.gl@9.1.14/dist.min.js"></script>
+<script>
+{
+let META=RG==='sub'?{"n": 811838, "bbox": [-88.26350610098297, -87.52516437569437, 41.469756435167426, 42.15406190670857], "names": ["ALSIP", "ARLINGTON HTS", "BARRINGTON", "BARRINGTON HILLS", "BARTLETT", "BEDFORD PARK", "BELLWOOD", "BENSENVILLE", "BERKELEY", "BERWYN", "BLUE ISLAND", "BRIDGEVIEW", "BROADVIEW", "BROOKFIELD", "BUFFALO GROVE", "BURBANK", "BURNHAM", "BURR RIDGE", "CALUMET", "CALUMET PARK", "CHICAGO HTS", "CHICAGO RIDGE", "CICERO", "COUNTRY CLUB HILLS", "COUNTRYSIDE", "CRESTWOOD", "DEER PARK", "DEERFIELD", "DES PLAINES", "DIXMOOR", "DOLTON", "EAST DUNDEE", "EAST HAZELCREST", "ELGIN", "ELK GROVE", "ELMHURST", "ELMWOOD PARK", "EVANSTON", "EVERGREEN PARK", "FLOSSMOOR", "FORD HTS", "FOREST PARK", "FORESTVIEW", "FRANKFORT", "FRANKLIN PARK", "GLENCOE", "GLENVIEW", "GLENWOOD", "GOLF", "HANOVER PARK", "HARVEY", "HARWOOD HTS", "HAZELCREST", "HICKORY HILLS", "HILLSIDE", "HINSDALE", "HODGKINS", "HOFFMAN ESTATES", "HOMER GLEN", "HOMETOWN", "HOMEWOOD", "INDIAN HEAD PARK", "INVERNESS", "JUSTICE", "KENILWORTH", "LA GRANGE", "LA GRANGE PARK", "LANSING", "LEMONT", "LINCOLNWOOD", "LYNWOOD", "LYONS", "MARKHAM", "MATTESON", "MAYWOOD", "MC COOK", "MELROSE PARK", "MERRIONETTE PARK", "MIDLOTHIAN", "MORTON GROVE", "MT PROSPECT", "NILES", "NORRIDGE", "NORTH LAKE", "NORTH RIVERSIDE", "NORTHBROOK", "NORTHFIELD", "OAK BROOK", "OAK FOREST", "OAK LAWN", "OAK PARK", "OLYMPIA FIELDS", "ORLAND HILLS", "ORLAND PARK", "PALATINE", "PALOS HILLS", "PALOS HTS", "PALOS PARK", "PARK FOREST", "PARK RIDGE", "PHOENIX", "POSEN", "PROSPECT HTS", "RICHTON PARK", "RIVER FOREST", "RIVER GROVE", "RIVERDALE", "RIVERSIDE", "ROBBINS", "ROLLING MEADOWS", "ROSELLE", "ROSEMONT", "SAUK", "SCHAUMBURG", "SCHILLER PARK", "SKOKIE", "SOUTH BARRINGTON", "SOUTH CHICAGO HTS", "SOUTH HOLLAND", "STEGER", "STICKNEY", "STONE PARK", "STREAMWOOD", "SUMMIT", "THORNTON", "TINLEY PARK", "UNIVERSITY PARK", "Unincorporated", "WESTCHESTER", "WESTERN SPRINGS", "WHEELING", "WILLOW SPRINGS", "WILMETTE", "WINNETKA", "WORTH"], "year": 2025}:null;
+let N,X0,X1,Y0,Y1;const setMeta=m=>{META=m;N=META.n;[X0,X1,Y0,Y1]=META.bbox};if(META)setMeta(META);
+const GROUPS=[{k:'res',l:'Residential',c:[2,3,9]},{k:'com',l:'Commercial & industrial',c:[5,6,7,8]},{k:'vac',l:'Vacant',c:[1]},{k:'exe',l:'Exempt & other',c:[0,4,10]}];
+const CLN={0:'Exempt',1:'Vacant',2:'Residential',3:'Multifamily',4:'Not-for-profit',5:'Commercial',6:'Industrial incentive',7:'Commercial incentive',8:'Incentive (depressed area)',9:'Affordable rental',10:'Other'};
+const RAMP=['#cce3fd','#b6d5f8','#84b9f3','#6aabf1','#338ced','#257de0','#1b64be','#1757ac','#0e3d7e'];
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const $=id=>document.getElementById(id);
+const sh=v=>v>=1e6?'$'+(v/1e6).toFixed(1)+'M':v>=1e3?'$'+(v/1e3).toFixed(v<1e4?1:0)+'K':'$'+Math.round(v);
+const fmt$=v=>v>=1e6?'$'+(v/1e6).toFixed(1)+'M':v>=1e4?'$'+Math.round(v/1e3)+'K':'$'+Math.round(v).toLocaleString();
+const fmtR=v=>'$'+(v<1?v.toFixed(2):v<10?v.toFixed(2):v.toFixed(1));
+let pb=null,pc,ov,sv,pa,nh,suf,F={pb:0,ov:0,sv:0};const AM=m=>m==='pb'||m==='ov'||m==='sv';
+const FINDER=location.origin+location.pathname;
+const ARAMP=['#fff1c2','#ffe08a','#ffc94d','#ffab2e','#f7871f','#ea6219','#d43d14','#b0220f','#7f1408'];
+let mode='nom',on={res:true,com:true,vac:true,exe:true},pos,tax,sq,mu,cl,rad,pins=null,col,vis,deckgl,breaks=[],sel=null;
+
+function dark(){const t=document.documentElement.dataset.theme;return t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches}
+function val(i){return mode==='nom'?tax[i]:mode==='sq'?(sq[i]>0?tax[i]/sq[i]:0):mode==='pb'?pb[i]:mode==='ov'?ov[i]:sv[i]}
+function hasA(i){return pb&&(nh?nh[i]>0:pb[i]!==255)}
+function passF(i){if(!F.pb&&!F.ov&&!F.sv)return true;if(!hasA(i))return false;return (!F.pb||pb[i]!==255&&pb[i]>=F.pb)&&ov[i]>=F.ov&&sv[i]>=F.sv}
+function grpOf(c){for(const g of GROUPS)if(g.c.includes(c))return g.k}
+const GI=new Uint8Array(11);GROUPS.forEach((g,j)=>g.c.forEach(c=>GI[c]=j));
+
+function recolor(){
+  const keys=GROUPS.map(g=>on[g.k]);
+  const am=AM(mode);
+  for(let i=0;i<N;i++)vis[i]=keys[GI[cl[i]]]&&passF(i)?1:0;
+  const ok=i=>am?hasA(i)&&(mode!=='pb'||pb[i]!==255):tax[i]>0;
+  const vals=[];for(let i=0;i<N;i++)if(vis[i]&&ok(i))vals.push(val(i));
+  const f=Float32Array.from(vals).sort();
+  if(mode==='pb')breaks=[20,30,40,50,60,70,80,90];else if(mode==='ov')breaks=[1,5,10,15,20,25,30,40];
+  else{breaks=[];for(let k=1;k<9;k++)breaks.push(f[Math.floor(f.length*k/9)]||0);if(mode==='sv'){breaks=[1,100,250,500,1000,1500,2500,5000]}}
+  const d=dark(),ramp=(d?[...RAMP].reverse().map((c,j)=>RAMP[j]):RAMP).map(hex);
+  const pal=d?[...RAMP].map(hex):RAMP.map(hex); // dark: low=lightest is wrong on dark ground, so flip below
+  const P=d?pal.slice().reverse():pal; // P[0] = low class colour
+  const lowToHigh=am?(d?ARAMP.map(hex):ARAMP.map(hex)):(d?RAMP.map(hex).reverse():RAMP.map(hex));
+  const grey=d?[70,68,64]:[196,192,186];
+  for(let i=0;i<N;i++){
+    const g0=!ok(i);let c;if(g0)c=grey;else{const v=val(i);let k=0;while(k<8&&v>=breaks[k])k++;c=lowToHigh[k]}
+    col[4*i]=c[0];col[4*i+1]=c[1];col[4*i+2]=c[2];col[4*i+3]=g0?(am?70:150):235;
+  }
+  ver++;legend(lowToHigh,grey,f);stats(f);draw();
+}
+function legend(c,g,f){
+  const lab=mode==='nom'?sh:mode==='sq'?fmtR:mode==='sv'?sh:v=>v+'%';
+  const ticks=mode==='sv'?['$0',...breaks.map(b=>lab(b)+'+')]:['<'+lab(breaks[0]),...breaks.map(b=>lab(b)+'+')];
+  const T={nom:'2025 tax bill per lot',sq:'2025 tax per sq ft of land',pb:'Board of Review appeal odds (homes)',ov:RC.sales?'Over-assessed: cut to fair value':'Above neighbors: share of assessed value above the tax-code median per footprint sq ft',sv:'Estimated yearly savings from appeal'};
+  $('mlegend').innerHTML=`<h3>${T[mode]}</h3>
+  <div class="ramp">${c.map(x=>`<i style="background:rgb(${x})"></i>`).join('')}${ticks.map(t=>`<span>${t}</span>`).join('')}</div>
+  <div class="ex"><i style="background:rgb(${g})"></i>${AM(mode)?'Not a house or condo':'Billed $0 (exempt)'}</div>`;
+}
+function med(a){return a.length?a[a.length>>1]:0}
+function stats(f){
+  const t=[],r=[];for(let i=0;i<N;i++)if(vis[i]&&tax[i]>0){t.push(tax[i]);if(sq[i]>0)r.push(tax[i]/sq[i])}
+  $('fMed').textContent=fmt$(med(Float64Array.from(t).sort()));
+  $('fSq').textContent=fmtR(med(Float64Array.from(r).sort()));
+  if(sel!==null)muniCard(sel);
+}
+function muniCard(m){
+  let tot=0,n=0,t=[],r=[];for(let i=0;i<N;i++)if(mu[i]===m&&vis[i]){n++;tot+=tax[i];if(tax[i]>0){t.push(tax[i]);if(sq[i]>0)r.push(tax[i]/sq[i])}}
+  const el=$('muni');el.style.display='block';
+  el.innerHTML='<h3></h3><dl><dt>Billed, shown types</dt><dd>'+fmt$(tot)+'</dd><dt>Lots</dt><dd>'+n.toLocaleString()+'</dd><dt>Median bill</dt><dd>'+fmt$(med(Float64Array.from(t).sort()))+'</dd><dt>Median per sq ft</dt><dd>'+fmtR(med(Float64Array.from(r).sort()))+'</dd></dl>';
+  el.querySelector('h3').textContent=META.names[m];
+}
+let labels=[],ver=0,showLab=false,focus=null;
+function goHash(){
+  const m=VH().match(new RegExp('^m(\\d{'+RC.pinLen+'})$'));if(!m||!pins||!deckgl)return;
+  const p10=+m[1].slice(0,10);let i=-1;for(let k=0;k<N;k++)if(pins[k]===p10){i=k;break}
+  if(i<0)return;const x=pos[2*i],y=pos[2*i+1];focus=[x,y];
+  fly([x-0.006,x+0.006,y-0.0045,y+0.0045]);draw();if(pb)lotCard({index:i});$('deck').scrollIntoView({block:'center'});
+}
+addEventListener('hashchange',()=>{if(/^m\d+$/.test(VH()))goHash()});
+let BM=true;try{BM=localStorage.getItem('bm')!=='0'}catch{}
+let bm=null,bmV=null,bmLib=null,bmTh=null;
+const bmStyle=()=>'https://tiles.openfreemap.org/styles/'+(dark()?'dark':'positron');
+function bmInit(){const el=$('bmap');if(!el)return;el.style.display=BM?'':'none';if(!BM)return;
+  if(bm){const t=dark();if(t!==bmTh){bmTh=t;bm.setStyle(bmStyle())}return}
+  if(!bmLib){bmLib=new Promise((ok,no)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css';document.head.appendChild(c);
+    const s=document.createElement('script');s.src='https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js';s.onload=ok;s.onerror=()=>{bmLib=null;no()};document.head.appendChild(s)})}
+  bmLib.then(()=>{if(bm)return;bmTh=dark();bm=new maplibregl.Map({container:el,style:bmStyle(),interactive:false,attributionControl:false,
+    center:bmV?[bmV.longitude,bmV.latitude]:[-87.8,41.8],zoom:bmV?bmV.zoom:9});if(bmV)bmSync(bmV);}).catch(()=>{})}
+function bmSync(v){bmV=v;if(bm&&BM){const c=bm.getCanvas(),e=$('bmap');if(e.clientWidth&&Math.abs(c.clientWidth-e.clientWidth)>1)bm.resize();bm.jumpTo({center:[v.longitude,v.latitude],zoom:v.zoom,bearing:v.bearing||0,pitch:v.pitch||0})}}
+function draw(){
+  if(!deckgl)return;
+  const d=dark();
+  deckgl.setProps({layers:[
+    new deck.ScatterplotLayer({id:'lots',data:{length:N,attributes:{getPosition:{value:pos,size:2},getFillColor:{value:col,size:4},getRadius:{value:rad,size:1},getFilterValue:{value:vis,size:1}}},
+      radiusUnits:'meters',radiusMinPixels:0.9,radiusMaxPixels:60,pickable:true,stroked:false,
+      extensions:[new deck.DataFilterExtension({filterSize:1})],filterRange:[0.5,1],
+      updateTriggers:{getFillColor:[ver],getFilterValue:[on]}}),
+    new deck.ScatterplotLayer({id:'focus',data:focus?[focus]:[],getPosition:x=>x,getRadius:14,radiusUnits:'pixels',stroked:true,filled:false,getLineColor:[200,55,30,255],lineWidthUnits:'pixels',getLineWidth:3}),
+    new deck.TextLayer({id:'names',data:labels,getPosition:x=>x.p,getText:x=>x.t,getSize:12,sizeMinPixels:10,
+      getColor:d?[236,235,232,230]:[20,20,20,230],fontFamily:'Figtree, system-ui, sans-serif',fontWeight:600,
+      outlineWidth:3,outlineColor:d?[23,21,19,220]:[231,228,223,220],fontSettings:{sdf:true},characterSet:'auto',visible:showLab})
+  ]});
+}
+function tip({index}){
+  if(index<0||index==null)return null;
+  const s=sq[index],t=tax[index];
+  const pin=pins?String(pins[index]).padStart(10,'0'):'';
+  const p=pin?pin.replace(/(\d\d)(\d\d)(\d\d\d)(\d\d\d)/,'$1-$2-$3-$4'):'loading…';
+  const esc=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+  const a=hasA(index)?(RC.odds?`<br>${nh[index]>1?nh[index]+' homes; best candidate:':'Home:'} Board odds <b>${pb[index]}%</b>${RC.ccao?`, Assessor ${pc[index]}%`:''}<br>Over-assessed ${ov[index]}% · savings <b>$${sv[index].toLocaleString()}</b>/yr<br><i>Click for the home page</i>`:`<br>Home: above neighbors ${ov[index]}%<br><i>Click for the home page</i>`):'';
+  return {html:`<b>${esc(META.names[mu[index]])}</b><br>PIN ${p}<br>${CLN[cl[index]]}<br>Bill: <b>$${t.toLocaleString()}</b><br>Land: ${s.toLocaleString()} sq ft<br>Per sq ft: <b>${s>0?fmtR(t/s):'n/a'}</b>${a}`,
+    style:{background:dark()?'#211f1c':'#fff',color:dark()?'#ecebe8':'#141414',border:'1px solid #8884',borderRadius:'8px',fontSize:'13px',fontFamily:'Figtree, sans-serif',padding:'8px 10px'}};
+}
+let bbox=[];
+function setup(){
+  // chips
+  $('chips').innerHTML=GROUPS.map(g=>`<button class="chip" data-k="${g.k}" aria-pressed="true">${g.l}</button>`).join('');
+  $('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;on={...on,[b.dataset.k]:!on[b.dataset.k]};b.setAttribute('aria-pressed',on[b.dataset.k]);recolor()});
+  const setM=m=>{if(AM(m)&&!pb)return;if(!RC.odds&&(m==='pb'||m==='sv'))m='nom';mode=m;$('mSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));try{localStorage.setItem('tm_mode',m)}catch{}recolor()};
+  $('mSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setM(b.dataset.m)});
+  for(const k of ['pb','ov','sv']){const el=$('f'+k[0].toUpperCase()+k[1]);try{const v=localStorage.getItem('tm_f'+k);if(v!=null)el.value=v}catch{}F[k]=+el.value;
+    el.onchange=()=>{F[k]=+el.value;try{localStorage.setItem('tm_f'+k,el.value)}catch{}recolor()}}
+  window.__setM=setM;
+  // muni bbox + label centroid
+  const M=META.names.length,b=Array.from({length:M},()=>[180,-180,90,-90,0,0,0]);
+  for(let i=0;i<N;i++){const q=b[mu[i]],x=pos[2*i],y=pos[2*i+1];if(x<q[0])q[0]=x;if(x>q[1])q[1]=x;if(y<q[2])q[2]=y;if(y>q[3])q[3]=y;q[4]+=x;q[5]+=y;q[6]++}
+  bbox=b;
+  labels=b.map((q,m)=>({t:META.names[m],p:[q[4]/q[6],q[5]/q[6]]})).filter((x,m)=>META.names[m]!=='Unincorporated'&&b[m][6]>200);
+  const opts=META.names.map((n,m)=>({n,m})).sort((a,c)=>a.n.localeCompare(c.n));
+  $('mSel').insertAdjacentHTML('beforeend',opts.map(o=>`<option value="${o.m}"></option>`).join(''));
+  [...$('mSel').options].slice(1).forEach((o,j)=>o.textContent=opts[j].n);
+  $('mSel').onchange=e=>{
+    const v=e.target.value;
+    if(v===''){sel=null;$('muni').style.display='none';fly([X0,X1,Y0,Y1]);return}
+    sel=+v;const q=b[sel];muniCard(sel);fly(q);
+  };
+  const el=$('deck');
+  deckgl=new deck.Deck({parent:el,initialViewState:view([X0,X1,Y0,Y1]),controller:true,getTooltip:tip,onClick:lotCard,onViewStateChange:({viewState})=>{bmSync(viewState);const z=viewState.zoom>=10.4;if(z!==showLab){showLab=z;draw()}},
+    style:{position:'absolute',inset:0},onError:()=>{}});
+  {const b=$('bmT'),A=$('bmA');const u=()=>{b.setAttribute('aria-pressed',BM);A.hidden=!BM};u();b.onclick=()=>{BM=!BM;try{localStorage.setItem('bm',BM?'1':'0')}catch{};u();bmInit()}};bmInit();bmSync(view([X0,X1,Y0,Y1]));
+  addEventListener('resize',()=>{});
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{recolor();bmInit()});
+  new MutationObserver(()=>{recolor();bmInit()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  recolor();
+}
+function lotCard({index}){
+  const el=$('lot');if(index==null||index<0||!hasA(index)||!pins){el.style.display='none';return}
+  const p14=String(pins[index]).padStart(10,'0')+(RC.pinLen===14?String(suf[index]).padStart(4,'0'):'');
+  const dp=RC.pinLen===14?p14.replace(/(\d\d)(\d\d)(\d{3})(\d{3})(\d{4})/,'$1-$2-$3-$4-$5'):p14.replace(/(\d\d)(\d\d)(\d{3})(\d{3})/,'$1-$2-$3-$4');
+  el.innerHTML=`<button aria-label="Close" id="lotX">×</button><h3></h3><dl><dt>PIN</dt><dd>${dp}</dd>${nh[index]>1?`<dt>Homes on this lot</dt><dd>${nh[index]}</dd>`:''}${RC.odds?`<dt>Board of Review odds</dt><dd>${pb[index]}%</dd>`:''}${RC.ccao?`<dt>Assessor odds</dt><dd>${pc[index]}%</dd>`:''}<dt>${RC.sales?'Over-assessed':'Above neighbors'}</dt><dd>${ov[index]}%</dd>${RC.odds?`<dt>Est. savings / yr</dt><dd>$${sv[index].toLocaleString()}</dd>`:''}${pa[index]!==255?`<dt>AV per sq ft, ${RG==='sub'?'county':'region'} pct</dt><dd>${pa[index]}</dd>`:''}</dl><a href="${H('p'+p14)}">Open this home</a>`;
+  el.querySelector('h3').textContent=(nh[index]>1?'Best candidate on lot, ':'')+META.names[mu[index]];
+  el.style.display='block';$('lotX').onclick=()=>{el.style.display='none'};
+}
+function view(q){
+  const el=$('deck'),W=el.clientWidth||800,H=el.clientHeight||600;
+  const pad=Math.min(24,W/10,H/10);
+  const dx=Math.max(q[1]-q[0],0.004)/2,dy=Math.max(q[3]-q[2],0.003)/2,cx=(q[0]+q[1])/2,cy=(q[2]+q[3])/2;
+  const v=new deck.WebMercatorViewport({width:W,height:H}).fitBounds([[cx-dx,cy-dy],[cx+dx,cy+dy]],{padding:pad});
+  return {longitude:v.longitude,latitude:v.latitude,zoom:Math.min(v.zoom,16),minZoom:7,maxZoom:19};
+}
+function fly(q){deckgl.setProps({initialViewState:{...view(q),transitionDuration:900,transitionInterpolator:new deck.FlyToInterpolator()}})}
+
+async function unpack(txt){
+  const bin=atob(txt),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  return await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+}
+async function load(){
+  if(!META)setMeta(await fetch(RB+'m/meta.json').then(r=>r.json()));
+  if(RG!=='sub'){const b=META.total;$('mh1').textContent=`${RC.name} lots were billed $${(b/1e9).toFixed(1)} billion in property tax for 2025`;$('fTot').textContent='$'+(b/1e9).toFixed(2)+'B';$('fN').textContent=N.toLocaleString('en-US');
+    $('mSel').options[0].textContent='All of '+RC.long;
+    if(!RC.odds){$('mlede').textContent='Colour every lot by its tax bill, by tax per square foot of land, or by how far a home is assessed above similar homes in its tax code. DuPage publishes no sales or appeal outcomes, so there are no odds or savings layers. Hover a dot for details; click a home to open it.';
+      document.querySelectorAll('#mSeg [data-m=pb],#mSeg [data-m=sv]').forEach(b=>b.hidden=true);$('mSeg').querySelector('[data-m=ov]').textContent='Above neighbors';
+      ['fPb','fSv'].forEach(i=>$(i).closest('.flt').hidden=true);$('fOv').previousElementSibling.textContent='Above neighbors'}
+    if(!RC.ccao)document.querySelectorAll('.flt label[for=fPb]').forEach(l=>l.textContent='Board odds')}
+  const r=await fetch(RB+'m/lots.txt');if(!r.ok)throw 0;
+  const rd=r.body.getReader(),parts=[];let got=0;
+  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;$('mload').textContent=`Loading lots… ${(got/1e6).toFixed(1)} MB`}
+  $('mload').textContent='Unpacking '+N.toLocaleString('en-US')+' lots…';
+  const buf=new Uint8Array(await unpack(await new Blob(parts).text()));
+  const B=buf.buffer;let o=0;
+  const qx=new Uint16Array(B,o,N);o+=2*N;const qy=new Uint16Array(B,o,N);o+=2*N;
+  tax=new Uint32Array(B.slice(o,o+4*N));o+=4*N;sq=new Uint32Array(B.slice(o,o+4*N));o+=4*N;
+  mu=new Uint8Array(B,o,N);o+=N;cl=new Uint8Array(B,o,N);
+  pos=new Float32Array(2*N);rad=new Float32Array(N);col=new Uint8Array(4*N);vis=new Float32Array(N);
+  for(let i=0;i<N;i++){pos[2*i]=X0+qx[i]/65535*(X1-X0);pos[2*i+1]=Y0+qy[i]/65535*(Y1-Y0);rad[i]=Math.min(Math.sqrt(sq[i]/Math.PI)*0.3048,350)}
+  $('mload').remove();setup();
+  const pinsP=fetch(RB+'m/pins.txt').then(r=>r.text()).then(unpack).then(b=>{pins=new Float64Array(b)}).catch(()=>{});
+  fetch(RB+'m/appeal.txt').then(r=>r.text()).then(unpack).then(b=>{let o=0;const u=new Uint8Array(b);
+    pb=u.slice(o,o+N);o+=N;pc=u.slice(o,o+N);o+=N;ov=u.slice(o,o+N);o+=N;sv=new Uint32Array(b.slice(o,o+4*N));o+=4*N;pa=u.slice(o,o+N);o+=N;
+    nh=new Uint16Array(b.slice(o,o+2*N));o+=2*N;suf=new Uint16Array(b.slice(o,o+2*N));
+    let m='nom';try{m=localStorage.getItem('tm_mode')||'nom'}catch{}if(!RC.odds&&(m==='pb'||m==='sv'))m='nom';window.__setM(m);pinsP.then(goHash)}).catch(()=>{document.querySelectorAll('#mSeg [data-m=pb],#mSeg [data-m=ov],#mSeg [data-m=sv]').forEach(b=>b.disabled=true)});
+}
+let started=false;window.__mapInit=()=>{if(started){if(deckgl){deckgl.redraw(true);dispatchEvent(new Event('resize'));goHash()}return}started=true;load().catch(e=>{$('mload').textContent='The lot data could not load. Reload the page to try again.'})};
+}
+</script>
+<script src="ap/ap.js"></script>
+<script>dispatchEvent(new HashChangeEvent('hashchange'))</script></body></html>

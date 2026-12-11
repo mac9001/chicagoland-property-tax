@@ -1,0 +1,7 @@
+.netlify/
+__pycache__/
+*.pyc
+*.parquet
+*.duckdb
+*.csv
+.DS_Store

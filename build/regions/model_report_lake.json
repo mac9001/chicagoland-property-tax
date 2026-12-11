@@ -1,0 +1,72 @@
+{
+ "n_train": 19367,
+ "n_test": 8108,
+ "base_rate": 0.329,
+ "auc_oracle": 0.667,
+ "auc": 0.653,
+ "brier": 0.2098,
+ "brier_base": 0.2207,
+ "pred_mean": 0.268,
+ "calib": [
+  {
+   "pred": 0.062,
+   "actual": 0.311
+  },
+  {
+   "pred": 0.102,
+   "actual": 0.184
+  },
+  {
+   "pred": 0.129,
+   "actual": 0.185
+  },
+  {
+   "pred": 0.154,
+   "actual": 0.188
+  },
+  {
+   "pred": 0.182,
+   "actual": 0.271
+  },
+  {
+   "pred": 0.218,
+   "actual": 0.284
+  },
+  {
+   "pred": 0.271,
+   "actual": 0.309
+  },
+  {
+   "pred": 0.357,
+   "actual": 0.382
+  },
+  {
+   "pred": 0.483,
+   "actual": 0.514
+  },
+  {
+   "pred": 0.722,
+   "actual": 0.66
+  }
+ ],
+ "twp_rate_2026": {
+  "ANTIOCH": 0.469,
+  "AVON": 0.221,
+  "BENTON": 0.338,
+  "CUBA": 0.239,
+  "ELA": 0.211,
+  "FREMONT": 0.277,
+  "GRANT": 0.215,
+  "LAKE VILLA": 0.363,
+  "LIBERTYVILLE": 0.315,
+  "MORAINE": 0.28,
+  "NEWPORT": 0.597,
+  "SHIELDS": 0.548,
+  "VERNON": 0.178,
+  "WARREN": 0.291,
+  "WAUCONDA": 0.427,
+  "WAUKEGAN": 0.484,
+  "WEST DEERFIELD": 0.382,
+  "ZION": 0.286
+ }
+}
