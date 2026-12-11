@@ -2,7 +2,7 @@
 "checked": "2026-12-11",
 "season": 2026,
 "next": 2027,
-"note2027": "2027 dates are not published yet. Cook reassesses the City of Chicago in 2027; Lake and DuPage counties reassess every property (general assessment year).",
+"note2027": "2027 dates are not published yet. Cook reassesses the City of Chicago in 2027; Lake, DuPage and Will counties reassess every property (general assessment year).",
 "cook": {
 "12": {
 "name": "Bloom",
@@ -623,6 +623,17 @@ null,
 "bor": "https://appeals.cookcountyboardofreview.com/",
 "lake": "https://www.lakecountyil.gov/4219/Assessment-Notices",
 "dup": "https://www.dupagecounty.gov/government/departments/supervisor_of_assessments/assessment_status.php",
-"ptab": "https://ptab.illinois.gov/filing.html"
+"ptab": "https://ptab.illinois.gov/filing.html",
+"will": "https://willcountysoa.com/AssessmentComplaintProcess"
+},
+"will": {
+"all": {
+"name": "Will County",
+"pub": "2026-08-12",
+"bor": [
+null,
+"2026-09-14"
+]
+}
 }
 }
