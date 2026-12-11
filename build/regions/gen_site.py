@@ -2,6 +2,7 @@
 grp (shard key), muni_name, twp_name. Writes idx.txt, t<grp>.txt, summary.json into OUT."""
 import duckdb, json, gzip, base64, os, sys
 SRC, OUT, LABEL = sys.argv[1], sys.argv[2], sys.argv[3]
+TH = float(sys.argv[4]) if len(sys.argv)>4 else .65   # candidate odds threshold
 os.makedirs(OUT, exist_ok=True)
 c=duckdb.connect(); c.sql("set threads=4")
 c.sql(f"create temp table hh as select * from '{SRC}'")
@@ -39,7 +40,7 @@ def lvl(key):
     q=f"""select {key} k, count(*) homes, median(mv_assessor) mv_assessor, round(median(emv)) mv_est, round(median(ratio),3) ratio,
       round(median(ratio)/{cr or 1}-1,3) vs_county,
       round(avg((ratio/nullif(nb_ratio,0)>1.1)::int),3) sh_over, round(avg((ratio/nullif(nb_ratio,0)<0.9)::int),3) sh_under,
-      sum((p_bor>=.65 and est_savings>=250)::int)::double cand, round(median(p_bor),3) p_bor, round(sum(case when p_bor>=.65 and est_savings>=250 then est_savings end)) sav_total,
+      sum((p_bor>={TH} and est_savings>=250)::int)::double cand, round(median(p_bor),3) p_bor, round(sum(case when p_bor>={TH} and est_savings>=250 then est_savings end)) sav_total,
       round(median(bill25)) bill, round(median(bill25/nullif(bldg_sf,0)),2) bill_sf, round(median(bldg_sf)) sf, round(median(age)) age,
       round(avg(is_condo::int),3) sh_condo
       from hh where {key} is not null group by 1 order by 1"""
@@ -47,7 +48,7 @@ def lvl(key):
 nb='nb_ratio' in have
 if not nb: c.sql("alter table hh add column nb_ratio double")
 S={'muni':lvl('muni_name'),'twp':lvl('twp_name')}
-n,cand,sav=c.sql("select count(*), sum((p_bor>=.65 and est_savings>=250)::int), sum(case when p_bor>=.65 and est_savings>=250 then est_savings end) from hh").fetchall()[0]
+n,cand,sav=c.sql(f"select count(*), sum((p_bor>={TH} and est_savings>=250)::int), sum(case when p_bor>={TH} and est_savings>=250 then est_savings end) from hh").fetchall()[0]
 S['county']={'homes':n,'ratio':round(cr,3) if cr else None,'cand':cand or 0,'sav':sav or 0,'label':LABEL}
 json.dump(S,open(os.path.join(OUT,'summary.json'),'w'),default=float)
 os.system(f"du -sh {OUT}; ls {OUT} | wc -l")
