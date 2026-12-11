@@ -25,9 +25,10 @@ for r in lake_rows.split('|'):
 dup_rows=[('01','Wayne','2026-08-28','2026-09-28'),('02','Bloomingdale','2026-09-25','2026-10-26'),('03','Addison','2026-09-11','2026-10-13'),('04','Winfield','2026-10-23','2026-11-23'),('05','Milton','2026-10-09','2026-11-09'),('06','York','2026-09-04','2026-10-05'),('07','Naperville','2026-09-11','2026-10-13'),('08','Lisle','2026-10-09','2026-11-09'),('09','Downers Grove','2026-10-02','2026-11-02'),('10','Downers Grove','2026-10-02','2026-11-02')]
 dup={k:{'name':n,'pub':p,'bor':[None,c]} for k,n,p,c in dup_rows}
 out={'checked':'2026-12-11','season':2026,'next':2027,
- 'note2027':'2027 dates are not published yet. Cook reassesses the City of Chicago in 2027; Lake and DuPage counties reassess every property (general assessment year).',
+ 'note2027':'2027 dates are not published yet. Cook reassesses the City of Chicago in 2027; Lake, DuPage and Will counties reassess every property (general assessment year).',
  'cook':cook,'lake':lake,'dup':dup,
- 'src':{'ccao':'https://www.cookcountyassessoril.gov/assessment-calendar-and-deadlines','bor':'https://appeals.cookcountyboardofreview.com/','lake':'https://www.lakecountyil.gov/4219/Assessment-Notices','dup':'https://www.dupagecounty.gov/government/departments/supervisor_of_assessments/assessment_status.php','ptab':'https://ptab.illinois.gov/filing.html'}}
+ 'will':{'all':{'name':'Will County','pub':'2026-08-12','bor':[None,'2026-09-14']}},  # one countywide window (willcountysoa.com/AssessmentComplaintProcess)
+ 'src':{'ccao':'https://www.cookcountyassessoril.gov/assessment-calendar-and-deadlines','bor':'https://appeals.cookcountyboardofreview.com/','lake':'https://www.lakecountyil.gov/4219/Assessment-Notices','dup':'https://www.dupagecounty.gov/government/departments/supervisor_of_assessments/assessment_status.php','will':'https://willcountysoa.com/AssessmentComplaintProcess','ptab':'https://ptab.illinois.gov/filing.html'}}
 import os;os.makedirs(os.path.dirname(S),exist_ok=True)
 json.dump(out,open(S,'w'),indent=0)
 print(len(cook),len(lake),len(dup))
