@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Suburban Cook property tax and appeals</title>
+<title>Chicagoland Property Tax Review</title>
 <meta name="claude:search" content="A property tax map and assessment lookup for Cook (suburbs and Chicago), Lake and DuPage county homes. Look up an address or PIN to see whether a home looks over-assessed, its appeal odds, comparable homes and past appeals, then prepare appeal paperwork: filing dates, portal answers, a comparables evidence sheet and pre-filled official forms. Other views map tax bills and rank appeal candidates and towns.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -203,7 +203,7 @@ document.querySelector('.brand').href=H('map');
 [['nm','map'],['nl','lookup'],['nc','candidates'],['nt','towns']].forEach(([i,v])=>$(i).href=H(v));
 if(!RC.odds)$('nc').hidden=true;
 if(RG!=='sub'){
-  document.title=RC.name+' property tax'+(RC.odds?' and appeals':'');
+  document.title='Chicagoland Property Tax Review';
   $('lh1').textContent=RC.odds?'Is this home fairly assessed, and would an appeal win?':'How does this home’s assessment compare with its neighbors?';
   $('llede').textContent=RC.name+' houses and condos, '+RC.year+' assessments. Search an address or PIN in the bar above.';
   $('ch2').textContent='Top appeal candidates by '+RC.grp;$('ctwl').textContent=RC.grp[0].toUpperCase()+RC.grp.slice(1);
