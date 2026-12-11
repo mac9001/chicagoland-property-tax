@@ -15,9 +15,10 @@ Value model 348,852 sales, MdAPE 17.7% (condos lack unit size). BOR odds AUC 0.8
 Sources: raw/lake/ (Assessor data extracts 2024+2025, BOR decisions 2023-2025 parsed from PDFs, GIS parcels). Scripts lake_xl, lake_bor_parse, lake_model (MdAPE 11%), lake_appeal (AUC 0.65, weak), lake_export.
 Values are 2025 (2026 not in the extract). Six townships lack house characteristics (Cuba, Ela, Grant, Libertyville, Shields, Vernon). ~3.7k homes are fully exempt (exe = AV, no bill).
 
-## DuPage (limited)
-No sales, characteristics or BOR decisions. Shows AV, change since 2020, AV per building-footprint sq ft vs tax-code neighbors, bills. No odds, no candidates page. Footprint year built is too sparse, so age is hidden.
-Scripts dupage_fetch*, dupage_bldg, dupage_build, dupage_export.
-
-Testing: scripts/t.py (Playwright + /usr/bin/google-chrome against python http.server on the site dir).
-Publishing: artifact host refuses files under /tmp; copy to /home/user first; <=64 MB per publish_files call, patch mode.
+## DuPage (sales + PTAB odds, added 2026-12-11)
+Sales: IDOR PTAX-203 declarations (data.illinois.gov it54-y4c6), filtered in dupage_sales.sql: 116,547 home sales 2015-2026, 93% PIN match.
+Value model dupage_avm.py (LightGBM on location, lot, footprint, tax code, township, sale date, prior sale indexed): MdAPE 11.4% (avm_dup.json).
+Appeal odds: DuPage BOR publishes no decisions, so odds are for the state PTAB. dupage_ptab_list.py (ASI advanced search, County=DuPage, closed dockets 2017-2025) and dupage_ptab_detail.py (PropertyDetails per docket: BOR value, appellant ask, PTAB value, reason closed). dupage_odds.py: logistic on rel. ratio, recent sale, prior PTAB results (model_report_dup.json). First-time appellants are barely predictable (AUC ~0.5-0.6); prior wins drive the odds.
+dupage_export_odds.py builds homes_site (fair value = emv x tax-code median ratio / 3; none when ratio > 1.5x tax code). Then gen_site.py ... "DuPage County" 0.5 (candidate threshold 50%), appeal_gen/build_detail.py dup + compact_detail.py, map_layer.py.
+UI: RCS.dup has odds/sales/fp flags and oName/oShort/oAt/oS/oFrom/oTo/cmin/oNote label keys (dupage_rcs.py); patch_odds_labels.py made the odds labels configurable (defaults keep Cook/Lake text).
+Pending: FOIA for BOR decisions and house characteristics (drafts in project files chicagoland/foia/).
