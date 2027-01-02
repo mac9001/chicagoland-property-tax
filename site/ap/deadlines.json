@@ -1,5 +1,5 @@
 {
-"checked": "2026-12-16",
+"checked": "2027-01-02",
 "season": 2026,
 "next": 2027,
 "note2027": "2027 dates are not published yet. Cook reassesses the City of Chicago in 2027; Lake, DuPage and Will counties reassess every property (general assessment year).",
@@ -18,7 +18,10 @@
 "2026-09-24",
 "2026-11-06"
 ],
-"bor": null
+"bor": [
+"2026-12-28",
+"2027-01-26"
+]
 },
 "33": {
 "name": "River Forest",
@@ -169,7 +172,10 @@
 "2026-10-08",
 "2026-11-23"
 ],
-"bor": null
+"bor": [
+"2026-12-28",
+"2027-01-26"
+]
 },
 "32": {
 "name": "Rich",
@@ -193,7 +199,10 @@
 "2026-09-29",
 "2026-11-12"
 ],
-"bor": null
+"bor": [
+"2026-12-28",
+"2027-01-26"
+]
 },
 "26": {
 "name": "Norwood Park",
@@ -355,7 +364,10 @@
 "2026-09-22",
 "2026-11-04"
 ],
-"bor": null
+"bor": [
+"2026-12-28",
+"2027-01-26"
+]
 },
 "74": {
 "name": "North Chicago",
@@ -371,7 +383,10 @@
 "2026-10-06",
 "2026-11-19"
 ],
-"bor": null
+"bor": [
+"2026-12-28",
+"2027-01-26"
+]
 },
 "18": {
 "name": "Hanover",
